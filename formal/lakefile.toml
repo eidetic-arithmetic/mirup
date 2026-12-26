@@ -1,0 +1,27 @@
+name = "mirup"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["Mirup"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.38.0-rc2"
+
+[[lean_lib]]
+name = "Mirup"
+
+[[lean_exe]]
+name = "check7"
+root = "Mirup.Seven.Main"
+
+[[lean_lib]]
+name = "MirupCore"
+roots = ["Mirup.Cert.LinearCore", "Mirup.Seven.Check", "Mirup.Pair.Check", "Mirup.Boxes.Check"]
+precompileModules = true

@@ -1,0 +1,98 @@
+\section{Near-maximum cardinality}\label{sec:deficiency}
+
+By~\ref{P:card}, an instance of large items with $\LP\le k$ has at most $k(k-1)$ items. This section shows by hand that instances close to this maximum always satisfy MIRUP. So at every ceiling $k\ge8$, a counterexample must stay at least $\lfloor(k+1)/3\rfloor+1$ items below the maximum of $k(k-1)$ large items (\cref{cor:52}). At $k=8$ this leaves at most $52$, which \cref{sec:twelve} uses. We call $q=k(k-1)-n$ the \emph{deficiency}.
+
+\begin{theorem}\label{thm:deficiency}\tier{L}
+Let $k\ge7$ be an integer and let $s$ be an instance with $\LP(s)\le k$. Let $n$ be the number of items larger than $1/k$. If
+\[
+0\le q=k(k-1)-n\le\Bigl\lfloor\frac{k+1}{3}\Bigr\rfloor ,
+\]
+then $s$ packs into $k+1$ bins.
+\end{theorem}
+
+\begin{corollary}\label{cor:52}\tier{L}
+A counterexample with LP ceiling $k\ge 8$ has at most $k(k-1)-\lfloor (k+1)/3\rfloor-1$ items larger than $1/k$. For $k=8$ this is $52$.
+\end{corollary}
+
+At $k=7$ the theorem covers residual counts $40$--$42$, which the ceiling-seven tree also covers independently. For general $k$ the theorem allows a deficiency growing linearly in $k$.
+
+\subsection{Normal form}\label{ss:normal}
+By \cref{lem:reinsert} we may delete the small items, so assume all $n$ items exceed $1/k$. Take an LP solution of cost at most $k$ on labels. Make every label covered exactly once, one label $i$ at a time: keep a fraction $1-\theta$ of every pattern and remove $i$ from the remaining fraction $\theta=1-1/\mathrm{cov}(i)$. This sets the coverage of $i$ to $1$, leaves the cost and all other coverages unchanged, and keeps patterns fitting. Then pad with the empty pattern so the total mass is exactly~$k$. Write
+\[
+w_i=ks_i-1>0 \qquad\text{(the \emph{weight} of item $i$)}.
+\]
+A set of $k-j$ items fits if and only if its total weight is at most $j$. Total weight is at most $k\cdot k-n=k+q$, by~\ref{P:vol}. Call a pattern \emph{full} if it has $k-1$ labels, and define its \emph{deficiency} to be $k-1-|P|$. Summing deficiencies with the LP weights gives $k(k-1)-n=q$. Hence the full patterns carry mass at least $k-q$.
+
+\begin{lemma}[deficiency inequality]\label{lem:defineq}\tier{L}
+$\sum_i(\lceil w_i\rceil-1)\le q$. Consequently there are at most $q$ \emph{heavy} items, meaning items with $w_i>1$. Their total weight $h$ satisfies $h\le q+a$, where $a$ is their number. Full patterns contain no heavy items.
+\end{lemma}
+\begin{proof}
+On a pattern of deficiency $d$ the weight is at most $d+1$. If the pattern is nonempty, the integer $\sum_{i\in P}(\lceil w_i\rceil-1)$ is strictly smaller than the weight, hence at most $d$. The empty pattern contributes $0\le d=k-1$. Sum with the LP weights. Equivalently, this is \ref{P:dff} with $M=k$. The other statements follow, since each heavy item contributes at least $1$.
+\end{proof}
+
+\subsection{Three packing tools}
+
+\begin{lemma}[cyclic balancing]\label{lem:balance}\tier{L}
+Deal $m\ell$ items of nonnegative weight in nonincreasing order of weight cyclically into $m$ bins. Let $W$ be their total weight and $c$ their maximum weight. Every bin then receives $\ell$ items and weight between $(W-(m-1)c)/m$ and $(W+(m-1)c)/m$. In particular, $m(k-2)$ items of weight at most $1$ each and total weight at most $m+1$ fit into $m$ bins of length $k-2$.
+\end{lemma}
+\begin{proof}
+In each round the first bin receives the largest item of the round and the last bin the smallest. Telescoping over rounds, the first bin exceeds every other by at most $c$, so its weight is at most $(W+(m-1)c)/m$. Shifting the rounds by one bin, the last bin falls short of every other by at most $c$, so its weight is at least $(W-(m-1)c)/m$. The last claim is the case $c\le1$, giving weight at most $2$.
+\end{proof}
+
+The second tool is new, as far as we know. It extracts several full bins from a fractional solution, and it does not need repeated copies of one pattern.
+
+\begin{lemma}[clipped savings]\label{lem:clipped}\tier{L}
+Let fractional patterns of length $\ell$ and weight at most $1$, all of whose labels lie in a set $U$, carry total mass $F\ge 2t-1$, with every label covered at most once in total. Then the $t\ell$ lightest labels of $U$ can be partitioned into $t$ sets of $\ell$ labels, each of weight at most~$1$. Repetitions within patterns are allowed.
+\end{lemma}
+\begin{proof}
+Counting occurrences, $U$ has at least $F\ell\ge t\ell$ labels. Let $c$ be the $t\ell$-th smallest weight and $R=\ell c-1$. If $R\le0$, any $\ell$ of the $t\ell$ lightest labels weigh at most $\ell c\le1$. Otherwise define clipped savings
+\[
+z_i=\min\{R,\ (c-w_i)_+\}.
+\]
+Each pattern $Q$ has $\sum_{i\in Q}(c-w_i)=\ell c-w(Q)\ge R$. Replacing negative terms by $0$ only increases the sum. If some term is at least $R$, clipping it to $R$ still leaves the sum at least $R$. Hence $\sum_{i\in Q}z_i\ge R$. Summing over patterns with at most unit coverage gives $\sum_iz_i\ge FR$. Positive savings occur only at labels lighter than $c$, all of which are among the $t\ell$ lightest labels of $U$. Deal these $t\ell$ labels cyclically by nonincreasing $z_i$ into $t$ groups of $\ell$. By the lower bound in \cref{lem:balance}, with $0\le z_i\le R$, every group sum is at least $(FR-(t-1)R)/t\ge R$. On these labels $c-w_i\ge z_i$, so every group has weight $\ell c-\sum(c-w_i)\le \ell c-R=1$.
+\end{proof}
+
+\begin{remark}
+Deleting $b$ labels from $U$ destroys at most mass $b$ of patterns, so \cref{lem:clipped} applies to the remaining labels, with the patterns avoiding the deleted ones, as long as $F-b\ge2t-1$. For $t=1$ the lemma is the averaging argument ``some pattern in the support is at least as heavy as the $\ell$ lightest labels''. The clipping step is what makes the bound independent of~$\ell$. Lean: \lean{Mirup.Paper.clipped\_savings\_delete} and \lean{Mirup.Paper.heavy\_pattern}.
+\end{remark}
+
+\subsection{Proof of \texorpdfstring{\cref{thm:deficiency}}{the deficiency theorem}}
+Let $a$ and $h$ be as in \cref{lem:defineq}. The remaining items are \emph{light}, with weight at most $1$. We shall use $t$ \emph{full bins} (length $k-1$, weight at most $1$), one \emph{special bin} holding the heavy items (or $q$ of them in case (iv) below), and \emph{ordinary bins} of length $k-2$ filled by \cref{lem:balance}.
+
+\emph{One special bin.} For a parameter $t\ge0$, consider one special bin of length $k-q-t$ containing all heavy items, $t$ full bins, and $m=k-t$ ordinary bins. The lengths add up:
+\[
+(k-q-t)+t(k-1)+(k-t)(k-2)=k(k-1)-q=n .
+\]
+The special bin fits if its weight is at most $q+t$. The ordinary bins fit, by \cref{lem:balance}, if the weight left for them is at most $m+1$. Since the total weight is at most $k+q$, this holds as soon as the special and full bins together remove weight at least $q+t-1$.
+
+For $t=0,1,\dots$, as long as $t\le a+1$ and $k-q-t-a\ge0$, the \emph{trial} $t$ places in the special bin the heavy items and the $k-q-t-a$ lightest light labels. Trial $t$ \emph{succeeds} if its special bin fits, that is, weighs at most $q+t$. We take the first trial that succeeds and show in each case that the remaining bins can be completed. This covers $q=0$ as well: there are then no heavy items, and by (iii) trial $1$ succeeds.
+
+\emph{(i) A trial $t\ge1$ succeeds.} Delete its $k-q-t-a$ light labels. The remaining full mass is at least $(k-q)-(k-q-t-a)=t+a\ge 2t-1$, since full patterns avoid heavy labels. \Cref{lem:clipped} yields $t$ full bins on the lightest remaining labels. These include the light label that trial $t-1$ used and trial $t$ did not. So the special bin and the full bins together weigh at least as much as the failed trial $t-1$, which is more than $q+t-1$.
+
+\emph{(ii) Trial $0$ succeeds.} Among all sets $J$ of $k-q-a$ light labels with $h+w(J)\le q$, which include the light part of trial $0$, choose one of greatest weight, and let the special bin hold the heavy items and $J$. If $h+w(J)\ge q-1$, the ordinary bins receive weight at most $k+1$ and we are done. Otherwise exchanging a label of $J$ for a heavier light label outside $J$ would raise the weight by less than $1$, keeping it at most $q$, and contradict the choice of $J$. So every light label outside $J$ is at most the average weight in $J$, which is less than $(q-1-h)/(k-q-a)\le (q-1)/(k-q)$. All ordinary weights are below $c=(q-1)/(k-q)$, and their total is at most $k+q$. Cyclic balancing into $k$ ordinary bins works provided $q+(k-1)c\le k$, that is,
+\[
+(k-1)(q-1)\le(k-q)^2.
+\]
+This holds for $k\ge 3q-1$. At $k=3q-1$ it reads $q^2+q-1\ge0$, and the difference of the two sides increases with $k$ from there on.
+
+\emph{(iii) Some trial succeeds unless $a=q$, $k=3q-1$ and $h>2q-1$.} If $k\ge q+2a+1$, trial $t=a+1$ is defined. Its light part consists of the $k-q-2a-1$ lightest among the $n-a$ light labels, whose total weight is at most $k+q$. By averaging it weighs at most $1$ as long as
+\[
+(k-q-2a-1)(k+q)\le k(k-1)-q-a .
+\]
+Indeed the right side minus the left side expands to $a(2k+2q-1)+q^2\ge0$. Then the trial weighs at most $h+1\le q+a+1=q+t$. Otherwise $k\le q+2a\le 3q\le k+1$, which forces $a=q$ and $k\in\{3q-1,3q\}$. If $k=3q$, trial $t=q$ has no light part and weighs $h\le 2q=q+t$. If $k=3q-1$, trial $t=q-1$ has no light part and succeeds unless $h>2q-1$.
+
+\emph{(iv) The exceptional boundary: $k=3q-1$, $a=q$, $h>2q-1$.} Since $k\ge8$, we have $q\ge3$. Every heavy item contributes exactly $1$ to the deficiency inequality, so $1<w_i\le2$. The light items have total weight less than $k+q-(2q-1)=k-q+1$. Reserve two full bins by \cref{lem:clipped}, with $t=2$ and $F\ge k-q\ge3$. Form $q$ special bins one after another, each containing one heavy item and the $k-4$ lightest light labels still available. Each special bin then has length $k-3$. It fits if its light part weighs at most $1$. Before the last special bin is formed, at least
+\[
+n-q-2(k-1)-(q-1)(k-4)\ \ge\ (k-4)(k-q+1)
+\]
+light labels remain. Their weight is less than $k-q+1$, so by averaging the $k-4$ lightest weigh at most $1$. The difference of the two sides is $k-2q+2>0$. The remaining $m=k-q-1$ ordinary bins need exactly the remaining $m(k-2)$ labels.
+
+So families of $q$ disjoint sets of $k-4$ light labels, outside the full bins, whose special bins all fit, exist. Choose one of greatest total weight. If the special bins together weigh at least $2q$, the ordinary bins receive weight at most $k+q-2q=m+1$ and \cref{lem:balance} applies. Otherwise some special bin weighs less than $2$. Exchanging one of its light labels for a strictly heavier unused light label would keep it below $3$, so it would still fit, and would increase the total, contradicting the choice. So no such exchange exists. The light part of that bin weighs less than $1$, and every unused light label is at most its smallest light label, hence at most $1/(k-4)$. The unused light weight is less than $k-q+1=m+2$. By \cref{lem:balance} the largest ordinary bin weighs at most
+\[
+\frac{m+2+(m-1)/(k-4)}{m}\le 2
+\]
+for $q\ge3$, since $m=2q-2$ and $k-4=3q-5$. This completes the proof.\qed
+
+\begin{remark}[where $1/3$ comes from]
+In the proof above, the constraint $q\le\lfloor(k+1)/3\rfloor$ enters at two points: the boundary analysis in (iii) and (iv), and the inequality $(k-1)(q-1)\le(k-q)^2$ in (ii). The latter alone holds whenever $q\le\rho k$, where $\rho=(3-\sqrt5)/2\approx0.38$ is the smaller root of $\alpha^2-3\alpha+1$. This is best possible: for any $\alpha>\rho$ and all large $k$ it fails for every $q$ with $\alpha k\le q\le k$. Lean: \lean{Mirup.Paper.case\_two\_range}. We expect that pushing past $1/3$ would need more than one special bin in the generic case, but we have not pursued this.
+\end{remark}

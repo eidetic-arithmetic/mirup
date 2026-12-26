@@ -1,0 +1,71 @@
+\section{Limits of rounding}\label{sec:limits}
+
+The thresholds of \cref{sec:rounding} are sharp, and actual instances realize the failures. We use the notation of that section. The first instance has only ten sizes but tall columns. The second has thirteen sizes and columns as short as those of a smallest counterexample.
+
+\subsection{One discard: the harmonic instance}
+
+\begin{example}[the harmonic instance]\label{ex:harmonic}\tier{L}
+Take sizes $1/2,\dots,1/11$ with demands $1,2,\dots,10$, so type $j$ has size $1/(j+1)$. Pattern $j$ consists of $j+1$ items of type $j$ and fills its bin exactly. The basic solution $x_j=j/(j+1)$ covers the demands, and it is optimal because the LP equals the volume:
+\[
+\LP=\sum_{j=1}^{10}\frac{j}{j+1}=11-H_{11}=\frac{221209}{27720}\approx7.98 .
+\]
+So $\lceil\LP\rceil=8$, and $\OPT=8$, for example with the bins (listing denominators)
+\begin{gather*}
+\{4,8,9^3,10^2,11\},\quad \{3,5,6,9,11^2\},\quad \{7,8^2,9^2,10^2,11^2\},\quad \{4,5,7,8,10,11^2\}^2,\\
+\{2,3,6\},\quad \{6,7^2,8,9^2,10^2\},\quad \{5,6^2,7,8,10,11\}.
+\end{gather*}
+Rounding up gives ten bins, while MIRUP needs only nine, so one column should be discarded. In fact any multiset of supported columns that accommodates all items has at least ten members, even with repetitions. A column of type $j$ supplies $j+1$ slots of type $j$. Let $N_t$ be the number of columns of type at most $t$, and $S_t$ the number of slots of type at most $t$ that they supply. By \cref{lem:slots}, $S_t\ge1+2+\dots+t=t(t+1)/2$. A column of type $j\le t$ contributes $j+1$ to $S_t$ and $t-j$ to $\sum_{u<t}N_u$, so
+\[
+S_t+\sum_{u<t}N_u=(t+1)N_t .
+\]
+We show $N_t\ge t$ by induction. If $N_u\ge u$ for $u<t$, the left side is at least $t(t+1)/2+t(t-1)/2=t^2>(t+1)(t-1)$, so $N_t\ge t$. In particular $N_{10}\ge10$. In the notation above $y_j=1/(j+1)$, $B_{ij}=(j+1)\mathbf 1[j\le i]$, and $E=(1,2,\dots,10)$. Column $j$ exceeds the surplus first at row $j$, where it needs $j+1$ slots against a budget of $j$.
+\end{example}
+
+The instance shows that the rounding method can fail with as few as ten sizes. The compressed profiles are the columns themselves, $v_j(\tau)=(j+1)\mathbf 1[\tau\ge j]$. They are the profiles in the proof of \cref{thm:one} for $L=11$, so the instance realizes the failure of $\Pi(11,2)$. There is no conflict with the proof of \cref{cor:d12}, which uses columns of at most $\lceil\LP\rceil-1$ items. Here $\lceil\LP\rceil-1=7$, while the tallest column has $11$.
+
+\subsection{Two discards at height \texorpdfstring{$\lceil\LP\rceil-1$}{ceil(LP)-1}}
+
+In a counterexample with the fewest items all sizes exceed $1/\lceil\LP\rceil$, by the first step in the proof of \cref{cor:d12}, so columns have at most $\lceil\LP\rceil-1$ items. The following instance respects this height bound and still defeats the rounding.
+
+\begin{proposition}\label{prop:barrier}\tier{L+N}
+There is an instance with $13$ distinct sizes and a basic optimal solution, with all thirteen coefficients in $(0,1)$ and every supported pattern exactly full, such that
+\begin{enumerate}[label=(\roman*)]
+\item $\LP=88177/8820=10-23/8820$ and $\OPT=10$;
+\item no multiset of $11$ supported patterns, repetitions allowed, accommodates all items, while $12$ do.
+\end{enumerate}
+Its columns have at most $9=\lceil\LP\rceil-1$ items, and the associated profiles violate $\Pi(9,3)$.
+\end{proposition}
+
+Since $\Pi(L+1,3)$ implies $\Pi(L,3)$, it follows with \cref{thm:two} that $\Pi(L,3)$ holds if and only if $L\le8$.
+
+Capacity is $8820$ in integer units. Types are named $1$--$9$ and $\mathrm A$--$\mathrm D$:
+\begin{center}\small
+\begin{tabular}{@{}l*{13}{r}@{}}
+\toprule
+type & 1&2&3&4&5&6&7&8&9&A&B&C&D\\
+size & 4410&3780&2940&2205&1764&1470&1260&1140&1050&980&420&252&180\\
+demand & 1&4&4&3&4&5&5&6&7&8&14&3&5\\
+\bottomrule
+\end{tabular}
+\end{center}
+The support, as strings of types, is
+\begin{center}\small\tt
+33BBBBBBB\ \ 22CCCCC\ \ 777777BBB\ \ 55555\ \ 22BBB\ \ AAAAAAAAA\ \ 99999999B\\
+22DDDDDDD\ \ 11\ \ 666666\ \ 8888888BB\ \ 333\ \ 4444
+\end{center}
+with $x=\one-y$ and
+\[
+y=\Bigl(\tfrac{41}{1960},\tfrac25,\tfrac16,\tfrac15,\tfrac{11}{35},\tfrac19,\tfrac18,\tfrac27,\tfrac12,\tfrac16,\tfrac17,\tfrac{313}{980},\tfrac14\Bigr).
+\]
+Then $Ax=b$ and $\det A=-1066867200$. Every support pattern fills its bin exactly, so the normalized sizes are dual feasible prices and the LP equals the volume. A packing into ten bins is
+\begin{center}\small\tt
+7788888BD\ \ 558999A\ \ 456ABBBBDDDD\ \ 447999\ \ 36666\\
+335BCCC\ \ 27AAABB\ \ 27AAABB\ \ 22BBB\ \ 139B
+\end{center}
+A Lean enumeration (and independently a Python one) runs through all $\binom{23}{11}=1{,}352{,}078$ multisets of eleven supported columns and finds a violated prefix inequality in each. Twelve columns suffice: columns $1,1,1,2,2,3,3,3,3,4,9,10$.
+
+Here $k=10$, $m=13$, $L=9$, and the surplus is $E=By=(1,3,4,5,6,7,8,9,10,11,13,15,17)$. The compressed profiles have total weight $26483/8820>3$, and every one of the $78$ pairs violates the budget somewhere. This last check, which gives the failure of $\Pi(9,3)$, is proved in Lean by kernel evaluation.
+
+\begin{remark}[scope of the barrier]
+The proposition concerns one rounding \emph{of one supplied support}. The instance is not close to a MIRUP counterexample, since $\OPT=\lceil\LP\rceil$. Like \cref{ex:harmonic}, it has items of size at most $1/\lceil\LP\rceil$, so it is not a minimal configuration. In fact the support cannot be realized with all sizes above $1/42$, let alone $1/10$. Its columns are linearly independent, so its dual prices are unique, and wherever the support is optimal every pattern of price above $1$ must fail to fit. The pattern \texttt{228D} has price $148/147$, so $2s_2+s_8+s_D>1$. The column \texttt{22DDDDDDD} fits, so $2s_2+7s_D\le1$, and hence $s_8>6s_D$. The column \texttt{8888888BB} fits, so $s_8\le1/7$, and therefore $s_D<1/42$ (Lean: \lean{Mirup.Paper.barrier\_scope}). Arguments that change the basis, delete small items first, or add realizability constraints are not affected. The finite barrier complements the asymptotic one of Eisenbrand, P\'alv\"olgyi and Rothvo\ss~\cite[Sect.~6]{EPR13}, which concerns rounding items up rather than discarding columns.
+\end{remark}

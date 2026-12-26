@@ -1,0 +1,69 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.04in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,xcolor}
+\usepackage{booktabs,array,enumitem,fancyhdr}
+\usepackage[skip=8pt]{caption}
+\usepackage{aliascnt}
+\usepackage{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+\definecolor{ink}{HTML}{153F52}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,pdftitle={How Small Can a Counterexample to the Modified Integer Round-Up Property Be?},pdfauthor={Nick Etz}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\itshape How small can a MIRUP counterexample be?}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}\setlength{\emergencystretch}{2em}
+\newcommand{\runin}[1]{\par\medskip\noindent\textbf{#1.}\ }
+
+\newtheorem{theorem}{Theorem}[section]
+% Each environment gets its own alias of the theorem counter, so that cross-references
+% are named correctly in every LaTeX version.
+\newcommand{\sharedtheorem}[2]{\newaliascnt{#1}{theorem}\newtheorem{#1}[#1]{#2}\aliascntresetthe{#1}}
+\sharedtheorem{lemma}{Lemma}
+\sharedtheorem{proposition}{Proposition}
+\sharedtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\sharedtheorem{definition}{Definition}
+\sharedtheorem{remark}{Remark}
+\sharedtheorem{problem}{Problem}
+\sharedtheorem{example}{Example}
+\crefname{problem}{Problem}{Problems}
+
+\newcommand{\LP}{\mathrm{LP}}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\tier}[1]{\textsf{[#1]}}
+
+\title{\textbf{How Small Can a Counterexample to the\\ Modified Integer Round-Up Property Be?}}
+
+\author{Nick Etz}
+\date{December 26, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The modified integer round-up property (MIRUP) for bin packing asserts that $\OPT\le\lceil\LP\rceil+1$, where $\LP$ is the value of the Gilmore--Gomory configuration LP. It was disproved in 2026 by recursive constructions of astronomical size. We ask how small a counterexample can be. We prove that MIRUP holds whenever $\LP\le7$ and whenever there are at most $11$ distinct item sizes. So every counterexample has $\LP>7$, needs at least $10$ bins, and has at least $12$ distinct sizes. Previously MIRUP was known for $\LP\le4.75$ and some intervals up to $6.25$, and for at most seven sizes. The LP bound is proved by comparison trees, finite case analyses whose leaves carry exact integer certificates. The size bound rests on exact thresholds for when the bins of a rounded basic LP solution can be discarded. For $k=\lceil\LP\rceil\ge7$, we also prove MIRUP whenever the number of items larger than $1/k$ is within $\lfloor(k+1)/3\rfloor$ of its maximum $k(k-1)$. As an application, we show that the maximum gap of the exact-volume three-item instances of Yuan and Sun is $1$ when the pattern dimension is at most $d$, for every $5\le d\le13$. They had proved this for $d\le10$ and left $d=11$ open. We also construct an explicit counterexample with $\LP\approx4.3\cdot10^{37}$ and $1.29\cdot10^{38}$ items, about $95$ orders of magnitude fewer than in the smallest previously published example we know. All results are formalized in Lean~4.
+\end{abstract}
+\noindent\textbf{Keywords:} bin packing, cutting stock, configuration LP, integer round-up property, integrality gap, verified certificates, formal verification.\\
+\textbf{MSC 2020:} 90C27 (primary); 05B40, 90C05, 90C10, 68V15, 68V20 (secondary).
+
+\input{sec-intro}
+\input{sec-prelim}
+\input{sec-seven}
+\input{sec-rounding}
+\input{sec-limits}
+\input{sec-deficiency}
+\input{sec-twelve}
+\input{sec-formal}
+\input{sec-open}
+
+\appendix
+\input{app-pair}
+\input{app-upper}
+
+\input{refs}
+
+\end{document}

@@ -1,0 +1,56 @@
+\section{The two-discard certificate}\label{app:pair}
+
+This appendix proves \cref{thm:two} by describing a certificate and its verifier. The verifier is a C++ program of about fifty lines (\texttt{experiments/two-discard/verify.cpp}). It reads the certificate (\texttt{pair.cert}, 16\,MB) and prints \texttt{OK 129287}. The same verifier is also implemented in Lean (\lean{Mirup.Pair.check}); \cref{lem:pairleaf} and the soundness of the pruning steps are proved there as \lean{Mirup.Pair.check\_sound}, and the Lean verifier accepts \texttt{pair.cert} under \lean{native\_decide} in about ninety seconds.
+
+\subsection{Setting}
+Fix $L=8$ and $Q=2L-1=15$, and let $e=(1,2,\dots,15)$. Write $\mathcal V$ for the set of nondecreasing integer vectors in $\{0,\dots,8\}^{15}$, ordered componentwise. Suppose $\Pi(8,3)$ fails. Then there are vectors $v_1,\dots,v_N\in\mathcal V$ and weights $y_j\in(0,1]$ such that
+\begin{equation}\label{eq:pairhyp}
+\textstyle\sum_jy_j\ge3,\qquad \sum_jy_jv_j\le e,\qquad v_i+v_j\not\le e\ \text{ for all } i\ne j .
+\end{equation}
+Call such a list a \emph{bad list}. The certificate is a binary tree. Each node asserts something about the members of a hypothetical bad list. Every leaf is refuted, so no bad list exists.
+
+\subsection{Domains}
+A \emph{domain} is a pair $(U,\mathcal M)$ with $U\in\mathcal V$ and $\mathcal M\subset\mathcal V$ an antichain. It denotes the set
+\[
+[U,\mathcal M]=\{v\in\mathcal V:\ v\le U\ \text{and}\ m\le v\ \text{for some}\ m\in\mathcal M\}.
+\]
+A node carries domains $D_0,D_1,\dots,D_n$. Its \emph{assertion} is that the bad list has $n$ distinct \emph{reserved} members $v_{j_1},\dots,v_{j_n}$ with $v_{j_i}\in D_i$, and that every other member lies in $D_0$. Members outside the reserved ones are \emph{free}. Their number is not bounded. The root has $n=0$ and $D_0=[(8,\dots,8),\{0\}]=\mathcal V$, so its assertion holds for every bad list.
+
+\subsection{Pruning}
+Before a node is examined, the verifier removes vectors that would complete a fitting pair with a reserved member. For each reserved domain $D_i=(U_i,\cdot)$ and each other domain $D_b$, it removes from $D_b$ the downset $\{w: w\le e-U_i\}$. This is sound. A member $w$ of $D_b$ with $w\le e-U_i$ satisfies $w+v_{j_i}\le w+U_i\le e$, which contradicts \eqref{eq:pairhyp}.
+
+Removing a downset $\{w\le a\}$ from $[U,\mathcal M]$ means replacing each $m\in\mathcal M$ with $m\le a$ by the vectors $m^{(c)}$, one for each coordinate $c$ with $a_c<U_c$, where
+\[
+m^{(c)}_\tau=\max(m_\tau,\,a_c+1)\ (\tau\ge c),\qquad m^{(c)}_\tau=m_\tau\ (\tau<c),
+\]
+and then keeping only the minimal elements. Every $w\in[U,\mathcal M]$ with $w\not\le a$ exceeds $a$ at some coordinate $c$. By monotonicity of $w$ it then exceeds $a_c$ at all later coordinates, so it dominates $m^{(c)}$, and $a_c<w_c\le U_c$. Conversely each $m^{(c)}$ lies outside the downset. So the new domain is exactly the old one minus the downset.
+
+\subsection{Nodes}
+Each node is one of three kinds.
+
+\runin{Split} A line \texttt{$i$ $a$} with $0\le i\le n$ and $a\in\mathcal V$. If $i\ge1$, the two children assert $v_{j_i}\le a$ and $v_{j_i}\not\le a$. The first child intersects $D_i$ with $\{v\le a\}$: it lowers $U_i$ to $\min(U_i,a)$ and drops the elements of $\mathcal M_i$ not below $a$. This is exact, since any $v\le a$ above some $m$ has $m\le a$. The second child removes the downset of $a$ from $D_i$. If $i=0$, the first child asserts that some free member satisfies $v\le a$. It reserves that member as a new domain $D_{n+1}=D_0\cap\{v\le a\}$ and leaves $D_0$ unchanged for the remaining free members. The second child asserts that no free member satisfies $v\le a$, and removes the downset of $a$ from $D_0$. In both cases the two assertions cover all bad lists satisfying the parent's assertion.
+
+\runin{Empty leaf} A line \texttt{X}. The verifier checks that some reserved domain is empty, which contradicts the assertion. The certificate contains no such leaves.
+
+\runin{Price leaf} A line \texttt{L} followed by nonnegative integers $p_1,\dots,p_{15}\le10^8$. For each domain let $c_i=\min\{p\cdot v: v\in D_i\}$. Since $p\ge0$, the minimum is attained on $\mathcal M_i$, and it is $+\infty$ on an empty domain. Put $h=\min(10^8,c_0)$. The verifier checks
+\begin{equation}\label{eq:pairleaf}
+p\cdot e+\sum_{i=1}^n(h-c_i)_+\ <\ 3h .
+\end{equation}
+
+\begin{lemma}\label{lem:pairleaf}\tier{L}
+No bad list satisfies the assertion of a price leaf.
+\end{lemma}
+\begin{proof}
+Each free member has $p\cdot v_j\ge c_0\ge h$, so $y_jh\le y_j\,p\cdot v_j$. Each reserved member has $p\cdot v_{j_i}\ge c_i$, and $y_{j_i}\le1$, so $y_{j_i}h\le y_{j_i}\,p\cdot v_{j_i}+(h-c_i)_+$. Summing and using $\sum_jy_jv_j\le e$ with $p\ge0$ gives $h\sum_jy_j\le p\cdot e+\sum_i(h-c_i)_+<3h$. The left side of \eqref{eq:pairleaf} is nonnegative, so $h>0$, and therefore $\sum_jy_j<3$, contradicting \eqref{eq:pairhyp}.
+\end{proof}
+
+\begin{theorem}\label{thm:pair}\tier{L+N}
+If the verifier accepts the certificate, then $\Pi(8,3)$ holds, and hence $\Pi(L,3)$ for all $L\le 8$.
+\end{theorem}
+\begin{proof}
+By induction from the root, the assertion of every node reached by a given bad list is true for it, and pruning preserves this. Splits cover both cases, so a bad list reaches some leaf. Empty leaves are contradictory, and price leaves are excluded by \cref{lem:pairleaf}. The verifier consumes the whole certificate and checks that nothing follows it. The extension to $L<8$ is the monotonicity remark after \cref{def:profile}.
+\end{proof}
+
+All arithmetic is in 64-bit integers. Each dot product is at most $15\cdot8\cdot10^8$, and the left side of \eqref{eq:pairleaf} is at most $2.4\cdot10^{10}$ plus $10^8$ per reserved domain, far below the overflow bound. The tree has $129{,}287$ price leaves and $129{,}286$ splits. The certificate was produced by a floating-point search (\texttt{gen.cpp}). It chooses splits from a fractional relaxation in which domains are replaced by their minimal elements, and it is not trusted.
+
+For $L\le7$ an independent certificate uses the format of \cref{lem:triplecert} with $r=3$. Its checkers represent domains differently. They enumerate all $\binom{20}{7}=77{,}520$ nondecreasing vectors in $\{0,\dots,7\}^{13}$ explicitly and store each domain as a bitset. The certificate has $1{,}186$ price leaves. It is checked by a Python program and by a separate C++ program that share no code (\texttt{experiments/profile-boxes}).

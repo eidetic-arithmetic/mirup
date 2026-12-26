@@ -1,0 +1,90 @@
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question}
+An instance of one-dimensional bin packing is a finite multiset of item sizes in $(0,1]$, to be packed into as few unit bins as possible. Write $\OPT$ for the least number of bins. Gilmore and Gomory~\cite{GG61} introduced the \emph{configuration LP}. Its variables are the feasible patterns, meaning multisets of sizes of total at most one. It minimizes the total weight on patterns subject to covering every item, and we write $\LP$ for its value. The relaxation is remarkably tight in practice. For a long time the conjecture that best described its worst case was the \emph{modified integer round-up property} of Scheithauer and Terno~\cite{ST95,ST97}:
+\[
+\OPT\ \le\ \lceil \LP\rceil + 1 .\tag{MIRUP}
+\]
+The \emph{integer round-up property} $\OPT=\lceil\LP\rceil$ had been refuted by Marcotte~\cite{Mar86}, and the search for small non-IRUP instances has its own literature~\cite{RST02,RST02b,KRSK15,CDDIM15}. The question closest to ours was settled there by computation: Ripatti and Kartak~\cite{RK20b} proved that $16$ is the least integer stock length for which some instance with integer item lengths violates IRUP. The largest gaps $\OPT-\LP$ known before 2026 were far below the value $2$ that a counterexample to MIRUP needs. The record rose from $7/6$~\cite{RST02b} to $6/5$~\cite{RD08} and $77/64$~\cite{RK20}, and in 2023 Ripatti constructed instances with gaps arbitrarily close to $59/48\approx1.229$~\cite{Rip23}. MIRUP itself was established for several classes of instances.
+\begin{itemize}[leftmargin=2em]
+\item \emph{Few sizes.} Scheithauer and Terno proved it for at most five distinct sizes~\cite{ST95}, and Nitsche, Scheithauer and Terno for at most six~\cite[Prop.~6]{NST98}. Seb\H{o} and Shmonin stated it for seven, with a sketch of the proof~\cite{SS09}. Klose~\cite{Klo10} reports a computer verification up to dimension seven.
+\item \emph{Small instances.} Nitsche, Scheithauer and Terno proved MIRUP whenever the total size is at most $4\tfrac34$~\cite[Prop.~5]{NST98}. Rietz, Scheithauer and Terno showed that the gap $\OPT-\LP$ is always below $\max\{2,(\text{volume}+2)/3\}$. Consequently MIRUP holds whenever $\LP\in[0,4.75]\cup(5,5.5]\cup(6,6.25]$~\cite[Thm.~2 and Cor.]{RST02b}.
+\end{itemize}
+Both papers use the unrestricted LP, in which a pattern may repeat a size beyond its demand. This is also the LP of the present paper. Chan, Simchi-Levi and Bramel~\cite{CSB98} proved $\OPT\le\tfrac43\lceil Z_{\mathrm{LP}}\rceil$, where $Z_{\mathrm{LP}}$ is the value of the set-partitioning LP that forbids repetition. That value can exceed ours, so their bound does not directly yield MIRUP in our sense, even for small values. Meanwhile, the best general upper bound on $\OPT-\LP$ fell from $O(\log^2\OPT)$~\cite{KK82} through $O(\log\OPT\cdot\log\log\OPT)$~\cite{Rot13} to $O(\log\OPT)$~\cite{HR17}.
+
+In 2026 the conjecture was disproved. OpenAI~\cite{OAI26} constructed instances whose additive configuration gap exceeds every constant, with all sizes above $1/6$. Doron-Arad~\cite{DA26} and Song~\cite{Song26} obtained $\Omega(\log^*\OPT)$ gaps and matching hardness, the former even for sizes near $1/3$. Ripatti~\cite{Rip26} constructed $n$ distinct sizes in $(1/4,1/2)$ with gap of order $\sqrt{\log n/\log\log n}$, formalized in Lean. Jansen, Ohnesorge and Pirotton~\cite{JOP26} improved the constant by letting several trees share one list of durations, with total size equal to the LP value. Mehta~\cite{Meh26} had shown that the gap is unbounded under that restriction. All of these constructions are recursive, and even their first counterexamples are enormous. The smallest explicit counterexample we have found in the literature, the gap-two instance of~\cite{Rip26}, has about $3\cdot10^{133}$ items. We know of no earlier result between that number and the small cases above.
+
+This paper asks how small a MIRUP counterexample can be, measured in three ways: the LP value, the optimum, and the number $d$ of distinct sizes. Write
+\[
+\LP^*=\inf_I\LP(I),\qquad \OPT^*=\min_I\OPT(I),\qquad d^*=\min_I d(I),
+\]
+where $I$ ranges over all counterexamples, that is, all instances with $\OPT(I)\ge\lceil\LP(I)\rceil+2$. The first two are tied together: $\OPT^*=\lceil\LP^*\rceil+2$ (\cref{cor:optstar}).
+
+\subsection{Results}
+\begin{theorem}[\cref{thm:main,cor:min,cor:optstar,cor:d12}]\label{thm:intro-main}
+Every instance with $\LP\le 7$ packs into $\lceil\LP\rceil+1$ bins. Every counterexample to MIRUP has $\LP>7$, $\OPT\ge10$ and at least $12$ distinct sizes. The least LP value $\LP^*$ of a counterexample exists, so $\LP^*>7$, and $\OPT^*=\lceil\LP^*\rceil+2$.
+\end{theorem}
+
+Relative to the prior results, the new LP values are $(4.75,5]\cup(5.5,6]\cup(6.25,7]$, and the size bound rises from seven to eleven. The proof does not rely on the earlier results.
+
+A chain of elementary reductions (\cref{sec:prelim}) turns ``LP at most~$k$'' into a finite problem. Items of size at most $1/k$ can be discarded and reinserted greedily, at most $k(k-1)$ items remain, and the instance may be sorted and slightly rescaled. A \emph{comparison tree} then settles the finite problem (\cref{sec:trees}). Its internal nodes branch on whether a multiset of items fits in a bin, and each leaf carries an exact integer certificate. A leaf either refutes its branch by a Farkas combination, refutes the LP bound by a dual price vector, or packs every item into $k+1$ bins. Finally, the soundness of the certificate format and every reduction above it are formalized in Lean~4 (\cref{sec:formal}).
+
+The classical route to MIRUP for few sizes takes a basic optimal solution, rounds its positive coefficients up and discards a few of the resulting bins~\cite{ST97,NST98}. Whether enough bins can be discarded depends on an integer \emph{profile problem} that forgets the sizes. We determine its thresholds.
+
+\begin{theorem}[\cref{thm:one,thm:two,ex:harmonic,prop:barrier}]\label{thm:intro-profile}
+Let the columns of a rounded support have at most $L$ items.
+\begin{enumerate}[label=(\alph*)]
+\item In the profile problem, one column can always be discarded from excess mass at least~$2$ if and only if $L\le 10$. The failure at $L=11$ is realized by the ten-size instance with sizes $1/2,\dots,1/11$ and demands $1,\dots,10$.
+\item Two columns can always be discarded from excess mass at least~$3$ if $L\le 8$. This fails at $L=9$, and the failure is realized by a thirteen-size instance with $\lceil\LP\rceil=10$, whose columns have at most $\lceil\LP\rceil-1$ items.
+\end{enumerate}
+\end{theorem}
+
+In a counterexample with the fewest items, columns have at most $\lceil\LP\rceil-1$ items and $\lceil\LP\rceil\ge8$. In that setting the thresholds show that rounding succeeds whenever the support has at most eleven columns, which gives the size bound (\cref{sec:rounding}). \Cref{sec:limits} presents the two instances on which rounding fails. Neither is close to a counterexample. Both contain items of size at most $1/\lceil\LP\rceil$, which a smallest counterexample cannot, and the thirteen-size support cannot be realized with all sizes above $1/42$.
+
+The LP bound and the profile problem also combine to settle a question of Yuan and Sun~\cite{YTS26} about instances of $3m$ items with sizes in $(1/4,1/2)$ whose total size and LP value both equal~$m$. Let $\Delta_d$ be the maximum of $\OPT-m$ over the instances of this kind whose pattern polytope has dimension \emph{at most} $d$, and let $\Phi_s$ be the maximum over those whose demand is a combination of patterns with \emph{at most} $s$ nonintegral coefficients; \cref{ss:triples} gives the definitions. They determined $\Delta_d$ for $d\le10$ and $\Phi_s$ for $s\le11$, and left $\Delta_{11}$ open.
+
+\begin{theorem}[\cref{thm:triples,cor:dim}]\label{thm:intro-triples}
+With this notation, $\Delta_d=1$ for $5\le d\le13$, and $\Phi_s=1$ for $6\le s\le14$.
+\end{theorem}
+
+The LP bound stops at ceiling seven. Our next result holds for every ceiling $k\ge7$, for instances whose number of large items is close to the maximum $k(k-1)$ (\cref{sec:deficiency}).
+
+\begin{theorem}[\cref{thm:deficiency}]\label{thm:intro-def}
+Let $k\ge 7$ and $\LP\le k$. If at least $k(k-1)-\lfloor (k+1)/3\rfloor$ items exceed $1/k$, the instance packs into $k+1$ bins.
+\end{theorem}
+
+Its proof combines a dual-feasible rounding function of Fekete--Schepers type~\cite{FS01,CAV10}, a \emph{clipped-savings lemma} (\cref{lem:clipped}) that extracts several full bins from a fractional solution, and cyclic balancing.
+
+At $k=8$ the theorem leaves at most $52$ large items in a counterexample. Together with the thresholds, this locates the first open case, a counterexample with exactly twelve sizes (\cref{sec:twelve}).
+
+\begin{corollary}[\cref{cor:k8m12}]\label{cor:intro-d}
+Suppose a counterexample with $12$ distinct sizes exists. Then one with the fewest items among these has $\lceil\LP\rceil=8$, $\OPT=10$, a basic optimal LP solution supported on exactly $12$ patterns with all coefficients in $(0,1)$, and at most $52$ items, all larger than $1/8$.
+\end{corollary}
+
+A natural next step is a finite sufficient criterion, the three-discard profile problem at height $7$ (\cref{prob:74}). A positive answer gives $d^*\ge13$. A negative answer would leave the twelve-size case open.
+
+In the other direction, we give an explicit counterexample.
+
+\begin{proposition}[\cref{thm:upper}]\label{prop:intro-upper}
+$\LP^*<4.4\cdot10^{37}$ and $d^*<8.7\cdot10^{37}$.
+\end{proposition}
+
+Its LP value is an integer $K$, and $\OPT=K+2$. So its gap $\OPT-\LP$ is exactly $2$, the least possible for a counterexample to MIRUP, since every counterexample has $\OPT\ge\lceil\LP\rceil+2\ge\LP+2$. It combines Ripatti's slot trees~\cite{Rip26} with the shared list of durations of Jansen, Ohnesorge and Pirotton~\cite{JOP26}. The new ingredients are an encoding that allows up to fifteen items per bin, unequal root parameters, and branching that depends on rank residues. The proof is formalized in Lean with only the standard axioms.
+
+\subsection{How to read this paper}
+Every theorem, proposition, lemma and corollary is proved in Lean and carries a label; the statements in this introduction restate labelled results.
+\begin{itemize}[leftmargin=2em]
+\item \tier{L} means formalized in Lean with only the standard axioms.
+\item \tier{L+N} means the Lean proof additionally trusts \lean{native\_decide} evaluation of a checker on stored data.
+\end{itemize}
+\Cref{tab:trust} in \cref{sec:formal} collects the labels. The LP bound, the size bound and \cref{thm:intro-triples} are \tier{L+N}. The upper bounds of \cref{prop:intro-upper} are \tier{L}. Some certificates were also checked by independent programs outside Lean, which \cref{tab:trust} names.
+
+\subsection{Related work}
+Besides the work above, the closest recent work is a structural study of LP-tight instances by Yuan and Sun~\cite{YTS26}. Its setting is $Rm$ items with sizes near $1/R$ and both total size and LP value equal to~$m$. For three items per bin it shows that $\Phi_s=0$ for $s\le5$ and $\Phi_s=1$ for $6\le s\le 11$. It also shows that seven distinct sizes are necessary and sufficient for a positive gap. \Cref{thm:intro-triples} extends the second range to $s\le14$, by combining \cref{thm:main} with the profile problem. Their ``positive gap'' corresponds to failure of IRUP, not MIRUP.
+
+Our comparison trees are a form of exhaustive case analysis over \emph{order types}: the finitely many consistent outcomes of fit tests. Exhaustive enumeration of order types and the use of DFF-based lower bounds are standard in exact bin packing~\cite{FS01,CAV10,DIM16}. Exact, independently checkable certificates for branch-and-bound computations are well established in integer programming~\cite{CGS17}. For bin packing gaps, Yuan and Sun~\cite[App.~A]{YTS26} certify the terminal matrices of their enumeration by integer identities, while a search program carries out the enumeration that leads to them. In our trees the certificate also covers the case analysis: Lean proves that the branches of an accepted tree are exhaustive. The rounding barrier in \cref{sec:limits} is in the spirit of Eisenbrand, P\'alv\"olgyi and Rothvo\ss~\cite{EPR13}. They showed that, for arbitrary item sizes, the $O(\log^2n)$ bound on the additive gap cannot be improved by any method based on rounding up items. Our barrier is finite and exact, and it concerns a specific and widely used rounding of a basic solution.
+
+Our size bound uses the LP bound to exclude small ceilings. Two older ideas underlie our structural arguments: the residual instances of Scheithauer and Terno, which allow all LP coefficients to be assumed below one~\cite{ST97,NST98}, and their observation that residual instances with $\LP>m-2$ satisfy MIRUP, where $m$ is the support size. \Cref{sec:rounding} refines the latter.
+
+\subsection{Provenance statement}
+Nick Etz conceived and directed the research project and takes responsibility for the content of the paper. Astra 6.3 (OpenAI) and Claude Opus 5.6 (Anthropic) contributed substantially to the proof strategy, search programs and certificates, the Lean 4 formalization, and the drafting of the manuscript. Every labelled result is machine-checked in Lean. All data, checkers and the Lean development are in the accompanying repository~\cite{repo}.

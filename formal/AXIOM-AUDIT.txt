@@ -1,0 +1,229 @@
+# Lean 4 axiom audit — MIRUP
+# Toolchain: Lean (version 4.38.0-rc2, x86_64-unknown-linux-gnu, commit f0762daa887268d43a6198ba4c4eed7f8e3ad59b, Release)
+# Mathlib: v4.38.0-rc2
+# Date (UTC): 2026-12-26T19:37:59Z
+# Command: lake build && lake env lean Audit.lean
+
+'Mirup.Paper.mirup_lp_le_seven' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.tree2_accepted._native.native_decide.ax_1_1,
+ Mirup.tree3_accepted._native.native_decide.ax_1_1,
+ Mirup.tree4_accepted._native.native_decide.ax_1_1,
+ Mirup.tree6_accepted._native.native_decide.ax_1_1,
+ Mirup.tree7_accepted._native.native_decide.ax_1_1,
+ Mirup.Cert.tree5_accepted._native.native_decide.ax_1_1]
+'Mirup.Paper.counterexample_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.tree2_accepted._native.native_decide.ax_1_1,
+ Mirup.tree3_accepted._native.native_decide.ax_1_1,
+ Mirup.tree4_accepted._native.native_decide.ax_1_1,
+ Mirup.tree6_accepted._native.native_decide.ax_1_1,
+ Mirup.tree7_accepted._native.native_decide.ax_1_1,
+ Mirup.Cert.tree5_accepted._native.native_decide.ax_1_1]
+'Mirup.Paper.compression' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Paper.one_discard_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Paper.two_discards_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.Profile.pair_accepted._native.native_decide.ax_1_1]
+'Mirup.Paper.type_lp_iff_label_lp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Paper.ordered_slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Paper.least_lp_attained_of_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.tree2_accepted._native.native_decide.ax_1_1,
+ Mirup.tree3_accepted._native.native_decide.ax_1_1,
+ Mirup.tree4_accepted._native.native_decide.ax_1_1,
+ Mirup.tree6_accepted._native.native_decide.ax_1_1,
+ Mirup.tree7_accepted._native.native_decide.ax_1_1,
+ Mirup.Cert.tree5_accepted._native.native_decide.ax_1_1]
+'Mirup.Paper.deficiency_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Paper.large_items_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Paper.deficiency_inequality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Paper.cyclic_balancing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Paper.clipped_savings' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Paper.twelve_sizes' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.tree2_accepted._native.native_decide.ax_1_1,
+ Mirup.tree3_accepted._native.native_decide.ax_1_1,
+ Mirup.tree4_accepted._native.native_decide.ax_1_1,
+ Mirup.tree6_accepted._native.native_decide.ax_1_1,
+ Mirup.tree7_accepted._native.native_decide.ax_1_1,
+ Mirup.Cert.tree5_accepted._native.native_decide.ax_1_1,
+ Mirup.Profile.pair_accepted._native.native_decide.ax_1_1]
+'Mirup.Paper.twelve_size_structure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.tree2_accepted._native.native_decide.ax_1_1,
+ Mirup.tree3_accepted._native.native_decide.ax_1_1,
+ Mirup.tree4_accepted._native.native_decide.ax_1_1,
+ Mirup.tree6_accepted._native.native_decide.ax_1_1,
+ Mirup.tree7_accepted._native.native_decide.ax_1_1,
+ Mirup.Cert.tree5_accepted._native.native_decide.ax_1_1,
+ Mirup.Profile.pair_accepted._native.native_decide.ax_1_1]
+'Mirup.Paper.twelve_size_structure_optimal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.tree2_accepted._native.native_decide.ax_1_1,
+ Mirup.tree3_accepted._native.native_decide.ax_1_1,
+ Mirup.tree4_accepted._native.native_decide.ax_1_1,
+ Mirup.tree6_accepted._native.native_decide.ax_1_1,
+ Mirup.tree7_accepted._native.native_decide.ax_1_1,
+ Mirup.Cert.tree5_accepted._native.native_decide.ax_1_1,
+ Mirup.Profile.pair_accepted._native.native_decide.ax_1_1]
+'Mirup.Paper.three_discards_of_light' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Paper.rounding_first_failure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.Profile.pair_accepted._native.native_decide.ax_1_1]
+'Mirup.Paper.harmonic_instance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Paper.barrier_instance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.BarrierInstance.eleven_accepted._native.native_decide.ax_1_1]
+'Mirup.mirup_le_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.tree2_accepted._native.native_decide.ax_1_1]
+'Mirup.mirup_le_three' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.tree3_accepted._native.native_decide.ax_1_1]
+'Mirup.mirup_le_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.tree4_accepted._native.native_decide.ax_1_1]
+'Mirup.mirup_le_five' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.Cert.tree5_accepted._native.native_decide.ax_1_1]
+'Mirup.mirup_le_six' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.tree6_accepted._native.native_decide.ax_1_1]
+'Mirup.mirup_le_seven' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.tree7_accepted._native.native_decide.ax_1_1]
+'Mirup.price_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.LPle.comap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.mirup_of_sorted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Seven.packed_of_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Cert.checkTree_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Seven.check_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Pair.check_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Pair.leaf_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Profile.pi_eight_three_of_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Profile.not_pi_nine_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Profile.pi_two_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Profile.compress' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Profile.pi_anti' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.mirup_of_card_sizes_le_eleven' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.tree2_accepted._native.native_decide.ax_1_1,
+ Mirup.tree3_accepted._native.native_decide.ax_1_1,
+ Mirup.tree4_accepted._native.native_decide.ax_1_1,
+ Mirup.tree6_accepted._native.native_decide.ax_1_1,
+ Mirup.tree7_accepted._native.native_decide.ax_1_1,
+ Mirup.Cert.tree5_accepted._native.native_decide.ax_1_1,
+ Mirup.Profile.pair_accepted._native.native_decide.ax_1_1]
+'Mirup.reduce_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.typeLPle_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Slots.accom_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Slots.packs_of_accom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Paper.explicit_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Paper.not_mirup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Paper.least_lp_attained' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.tree2_accepted._native.native_decide.ax_1_1,
+ Mirup.tree3_accepted._native.native_decide.ax_1_1,
+ Mirup.tree4_accepted._native.native_decide.ax_1_1,
+ Mirup.tree6_accepted._native.native_decide.ax_1_1,
+ Mirup.tree7_accepted._native.native_decide.ax_1_1,
+ Mirup.Cert.tree5_accepted._native.native_decide.ax_1_1]
+'Mirup.Upper.Core.descent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Upper.not_packs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Paper.ordered_charging' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Paper.barrier_basic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Paper.ffd_lp_le_five' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.noPack2_accepted._native.native_decide.ax_1_1,
+ Mirup.noPack3_accepted._native.native_decide.ax_1_1,
+ Mirup.noPack4_accepted._native.native_decide.ax_1_1,
+ Mirup.noPack5_accepted._native.native_decide.ax_1_1,
+ Mirup.tree2_accepted._native.native_decide.ax_1_1,
+ Mirup.tree3_accepted._native.native_decide.ax_1_1,
+ Mirup.tree4_accepted._native.native_decide.ax_1_1,
+ Mirup.Cert.tree5_accepted._native.native_decide.ax_1_1]
+'Mirup.Paper.three_slot_profiles' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.Profile.box35_accepted._native.native_decide.ax_1_1,
+ Mirup.Profile.box36_accepted._native.native_decide.ax_1_1]
+'Mirup.Paper.exact_volume_fourteen' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.tree2_accepted._native.native_decide.ax_1_1,
+ Mirup.tree3_accepted._native.native_decide.ax_1_1,
+ Mirup.tree4_accepted._native.native_decide.ax_1_1,
+ Mirup.tree6_accepted._native.native_decide.ax_1_1,
+ Mirup.tree7_accepted._native.native_decide.ax_1_1,
+ Mirup.Cert.tree5_accepted._native.native_decide.ax_1_1,
+ Mirup.Profile.box35_accepted._native.native_decide.ax_1_1,
+ Mirup.Profile.box36_accepted._native.native_decide.ax_1_1]
+'Mirup.Paper.exact_volume_max_gap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.tree2_accepted._native.native_decide.ax_1_1,
+ Mirup.tree3_accepted._native.native_decide.ax_1_1,
+ Mirup.tree4_accepted._native.native_decide.ax_1_1,
+ Mirup.tree6_accepted._native.native_decide.ax_1_1,
+ Mirup.tree7_accepted._native.native_decide.ax_1_1,
+ Mirup.Cert.tree5_accepted._native.native_decide.ax_1_1,
+ Mirup.Profile.box35_accepted._native.native_decide.ax_1_1,
+ Mirup.Profile.box36_accepted._native.native_decide.ax_1_1]
+'Mirup.Cert.firstFit_sorted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.ffd_of_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Boxes.check_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Profile.pi_of_boxes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.ExactVolume.fracLE_of_dim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.ExactVolume.exS_not_packs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Paper.least_opt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.tree2_accepted._native.native_decide.ax_1_1,
+ Mirup.tree3_accepted._native.native_decide.ax_1_1,
+ Mirup.tree4_accepted._native.native_decide.ax_1_1,
+ Mirup.tree6_accepted._native.native_decide.ax_1_1,
+ Mirup.tree7_accepted._native.native_decide.ax_1_1,
+ Mirup.Cert.tree5_accepted._native.native_decide.ax_1_1]
+'Mirup.Paper.twelve_size_opt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.tree2_accepted._native.native_decide.ax_1_1,
+ Mirup.tree3_accepted._native.native_decide.ax_1_1,
+ Mirup.tree4_accepted._native.native_decide.ax_1_1,
+ Mirup.tree6_accepted._native.native_decide.ax_1_1,
+ Mirup.tree7_accepted._native.native_decide.ax_1_1,
+ Mirup.Cert.tree5_accepted._native.native_decide.ax_1_1,
+ Mirup.Profile.pair_accepted._native.native_decide.ax_1_1]
+'Mirup.opt_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Paper.size_criterion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Mirup.tree2_accepted._native.native_decide.ax_1_1,
+ Mirup.tree3_accepted._native.native_decide.ax_1_1,
+ Mirup.tree4_accepted._native.native_decide.ax_1_1,
+ Mirup.tree6_accepted._native.native_decide.ax_1_1,
+ Mirup.tree7_accepted._native.native_decide.ax_1_1,
+ Mirup.Cert.tree5_accepted._native.native_decide.ax_1_1]
+'Mirup.Paper.barrier_scope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Paper.clipped_savings_delete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Paper.heavy_pattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mirup.Paper.case_two_range' depends on axioms: [propext, Classical.choice, Quot.sound]

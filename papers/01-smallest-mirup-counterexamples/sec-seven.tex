@@ -1,0 +1,193 @@
+\section{LP at most seven}\label{sec:trees}
+
+\begin{theorem}\label{thm:main}\tier{L+N}
+Let $s\in(0,1]^n$ for any $n$, and let $k\in\{1,\dots,7\}$. If $\LP(s)\le k$, then $s$ packs into $k+1$ bins. In particular every instance with $\LP\le7$ satisfies MIRUP.
+\end{theorem}
+
+The case $k=1$ is immediate, so fix $k\ge2$. By \cref{lem:sort} it suffices to show that every $s\in\Omega_{k,N}$ with $N\le k(k-1)$ and $\LP(s)\le k$ packs into $k+1$ bins. At ceiling seven we may also assume $\sum_is_i<k$, by \cref{lem:scale}. At ceilings $2$--$6$ we use only $\sum_is_i\le k$. We describe a finite object, the \emph{comparison tree}, whose acceptance by a simple checker implies this, and prove that the checker is sound. \Cref{ss:mainproof} then combines the accepted trees into a proof of \cref{thm:main}. The design principle is that the search may be arbitrarily clever and untrusted, while the checker is small, exact and formalized.
+
+\subsection{The branching}\label{ss:branching}
+Run first-fit decreasing (FFD) on $s$ with $k+1$ bins. Label $r$ is placed into the first open bin where it fits. If none fits and fewer than $k+1$ bins are open, it opens a new bin. If none fits and $k+1$ bins are open, the run \emph{rejects}. A run that never rejects is a packing, so only rejections need to be refuted.
+
+A \emph{state} at depth $r$ records the bins $B_1,\dots,B_b$ containing labels $0,\dots,r-1$. Implicitly it also records the facts the run has learnt. Each $B_j$ fits. For every label $i<r$ and every bin $j$ that was tried before $i$'s bin, the contents of $B_j$ at that moment together with $i$ do not fit. The children of a state are obtained by placing label $r$: into bin $j$ (meaning $B_j\cup\{r\}$ fits while it fails in every earlier bin), into a new bin if $b<k+1$, or a rejection if $b=k+1$. For a given $s$ exactly one child is realized. So the realized states form a path, and the recorded facts along it are true for~$s$.
+
+Two observations keep the tree small. A bin whose contents already have $k-1$ items cannot accept another large item, so it is never tried. Among recorded non-fits with the same bin contents, only the one with the latest (smallest) label matters, since every earlier label is at least as large.
+
+\subsection{Leaves}\label{ss:leaves}
+The tree need not follow every state down to depth $N$. At any node, the certificate may close the branch with one of three kinds of leaf. Each is checked in exact integer arithmetic. We describe them in the weights $w_i=ks_i-1$ of \eqref{eq:fit}.
+
+\runin{Linear leaves (Farkas certificates)}
+Let $n$ be the last label that the leaf mentions. The leaf may use the following rows. Each recorded fit gives a row $\sum_{i\in P}w_i\le k-|P|$. Each recorded non-fit gives $\sum_{i\in P}w_i>k-|P|$. The weights are positive and at most $k-1$. After a rejection there is also the volume row
+\begin{equation}\label{eq:volrow}
+\sum_{i\le n}w_i\le k^2-(n+1).
+\end{equation}
+It follows from $\sum_{i<N}w_i\le k^2-N$, because each of the $N-n-1$ later labels has positive weight. It is not strict, at any ceiling. A linear leaf supplies nonnegative integer multipliers on these rows. The combined right-hand side must be negative, or zero with some strict row used positively. The combined left-hand side must be \emph{nonnegative on the cone of sorted vectors}. Such a combination proves that the rows cannot all hold. The sorting inequalities themselves are handled by the following elementary fact.
+
+\begin{lemma}[gap variables]\label{lem:gaps}\tier{L}
+Let $c\in\Z^{n+1}$ and put $C_j=\sum_{i\le j}c_i$. If $C_j\ge 0$ for all $j$, then $\sum_i c_iw_i\ge 0$ for every $w_0\ge w_1\ge\dots\ge w_n\ge 0$.
+\end{lemma}
+\begin{proof}
+With $w_{n+1}=0$, Abel summation gives $\sum_i c_iw_i=\sum_j C_j(w_j-w_{j+1})$.
+\end{proof}
+
+At ceiling seven the checker therefore verifies only that the prefix sums of the combined coefficient vector are nonnegative. At ceilings $2$--$6$ the rows are written in the sizes $s_i$ instead of the weights, the certificate lists the sorting rows $s_{i+1}\le s_i$ explicitly, and the checker verifies that every combined coefficient is nonnegative.
+
+Linear leaves can also close a state \emph{before} any rejection has occurred. They then refute every continuation that would eventually reject. For this, label $r$ is reinterpreted as the eventually rejected item $\rho$, which is no larger than any label already placed. The final load $U_j$ of each bin is unknown, but at rejection $U_j>1-s_\rho$. Write $u_j=k(U_j-1+s_\rho)>0$ for the scaled excess. Then each open bin with current contents $B_j$ satisfies
+\begin{equation}\label{eq:prefixbin}
+\sum_{i\in B_j}w_i+w_\rho-u_j\le k-1-|B_j| .
+\end{equation}
+The $k+1$ bins and $\rho$ have total size at most $k$, so $\sum_jU_j+s_\rho\le k$. In scaled form this reads
+\begin{equation}\label{eq:prefixvol}
+\sum_{j=1}^{k+1}u_j-k\,w_\rho\le0 .
+\end{equation}
+The two formats use \eqref{eq:prefixvol} differently.
+\begin{itemize}[leftmargin=2em]
+\item At ceilings $2$--$6$ the checker keeps a load variable for every one of the $k+1$ bins. It uses \eqref{eq:prefixvol} as it stands, together with the strict rows $u_j>0$.
+\item At ceiling seven the checker keeps $u_j$ only for the open bins and knows only $u_j\ge0$. Dropping the other bins weakens \eqref{eq:prefixvol}. In exchange the row is used in the strict form $\sum_{j\ \mathrm{open}}u_j-k\,w_\rho<0$. This holds because $\sum_is_i<k$, and it is the only place where the strict volume inequality of \cref{lem:scale} enters.
+\end{itemize}
+In both formats the combined coefficients of the $u_j$ must also be nonnegative.
+
+\runin{Price leaves (dual certificates)}
+A price leaf supplies nonincreasing nonnegative integers $p_0\ge p_1\ge\dots\ge p_n\ge0$ with $P=\sum_ip_i>0$. Prices of labels beyond $n$, if any, are~$0$. Represent a multiset of labels by its sorted tuple of indices $c_1\le c_2\le\dots$, so the items run from larger to smaller. Say $c$ \emph{dominates} a recorded non-fit $f$ if $|c|\ge|f|$ and $c_j\le f_j$ for $j\le|f|$. A dominating tuple is at least as heavy as $f$ position by position, so it does not fit.
+
+\begin{lemma}[price leaves]\label{lem:priceleaf}\tier{L}
+Suppose $k\cdot p(c)<P$ for every sorted tuple $c$ of length at most $k-1$ over $\{0,\dots,n\}\cup\{\infty\}$ that dominates no recorded non-fit, where $p_\infty=0$. Then the branch contains no instance with $\LP\le k$.
+\end{lemma}
+\begin{proof}
+Let $Q$ be a fitting pattern of an instance in the branch. Map labels beyond $n$ to $\infty$, which leaves its price unchanged. $Q$ has at most $k-1$ labels, and by the remark above its tuple dominates no recorded non-fit. Hence $p(Q)<P/k$. If $x$ is an LP solution of cost at most $k$, then $P\le\sum_Qx_Q\,p(Q)<(P/k)\sum_Qx_Q\le P$.
+\end{proof}
+
+The number of tuples is large, about $\binom{n+k-1}{k-1}$, but the checker does not enumerate them.
+
+\begin{lemma}[exact interval scan]\label{lem:scan}\tier{L}
+Let tuples be built position by position, and suppose positions $1,\dots,j-1$ have been fixed. The set of recorded non-fits that the partial tuple still dominates changes only when the $j$-th index crosses a value $f_j+1$ for one of those non-fits. Hence it suffices to try, in each maximal interval between consecutive such breakpoints, its smallest admissible index. That index carries the largest price in the interval, and it permits every continuation a larger index in the interval permits. Moreover, if filling all remaining positions at the current price cannot reach $P/k$, no larger index can either. The resulting pruned search finds a violating tuple if one exists.
+\end{lemma}
+\begin{proof}
+Within an interval the dominance status is constant, prices are nonincreasing, and the admissible continuations (indices at least the current one) only shrink as the index grows. The bound in the last sentence follows from monotonicity of prices.
+\end{proof}
+
+\runin{Packing leaves (repairs)}
+Some branches cannot be refuted, because they contain genuine instances on which FFD fails but some other packing succeeds. A packing leaf is allowed only where the number $a=N-r-1$ of labels after the rejected label $r$ is known. It lists a partition of all labels into $k+1$ cells. For each cell $C$ it gives a Farkas certificate refuting ``$C$ does not fit'' together with the branch constraints. Every cell then fits throughout the branch. The later labels may appear explicitly. At ceilings $2$--$6$ a cell may instead list \emph{placeholder} copies of $r$ in their place, $a$ copies in all. Later labels are no larger, so substituting them preserves fitting.
+
+\runin{Splits and tails}
+An internal node may also \emph{split} on whether an extra multiset fits, with a subtree for each outcome. A rejection record may further branch on the number $a$ of labels after the rejected one. It treats $a=0,\dots,A-1$ separately and excludes $a\ge A$ at once by the strengthened volume row
+\[
+\sum_{i\le r}w_i\ <\ k^2-(r+1)-A ,
+\]
+which holds because each of the at least $A\ge1$ omitted labels has $w_i>0$. This row is strict even when the total volume equals $k$. In a proof for a fixed $a\ge1$ that uses placeholders, the volume row is strengthened in the same way, with $a$ in place of $A$.
+
+\subsection{Soundness}
+
+\begin{theorem}[soundness]\label{thm:sound}\tier{L}
+Let $T$ be a comparison tree accepted by the checker for ceiling $k$. Then every sorted instance of $N\le k(k-1)$ items larger than $1/k$, with $\sum s_i\le k$ and $\LP(s)\le k$, packs into $k+1$ bins. In the ceiling-seven format, $\sum s_i<k$ is assumed and supplied by \cref{lem:scale}.
+\end{theorem}
+\begin{proof}
+Fix such an instance $s$ and run FFD on it with $k+1$ bins. Call a state \emph{realized} if this run reaches it. In a realized state of depth $r$, the bins partition the labels $0,\dots,r-1$, each bin fits, and every recorded fit and non-fit is true for $s$. We prove the following claim. \emph{If the checker accepts the subtree at a realized state, then $s$ packs into $k+1$ bins.} The root is realized and has no recorded facts, so the claim gives the theorem. The tree does not mention $N$, so one tree serves every $N\le k(k-1)$.
+
+The proof is by induction on the height of the subtree. Let the realized state have depth $r$ and bins $B_1,\dots,B_b$.
+
+\emph{Case 1: $r=N$.} All labels are placed, and the bins are a packing. This covers every state of depth $k(k-1)$, where the checker stops, because $N\le k(k-1)$. From now on $r<N$.
+
+\emph{Case 2: the node is a linear leaf.} Continue the run. If it never rejects, it ends in a packing. Suppose instead that it rejects some label $\rho\ge r$. The bins have only grown, so the final load $U_j$ of bin $j$ is at least $s(B_j)$, which gives \eqref{eq:prefixbin}. All $k+1$ bins are open at the rejection and $\rho$ fits in none of them, so $u_j>0$ for every $j$. The labels in the bins and $\rho$ are distinct, so \eqref{eq:prefixvol} holds, strictly if $\sum_is_i<k$. The recorded facts are true, and $w_\rho$ is positive and at most the weight of every placed label. So all rows of the leaf hold with label $r$ read as $\rho$, and the leaf's combination of them is contradictory. Hence the run does not reject. Such a leaf does not show that the state is unreachable. It shows that FFD succeeds from there.
+
+\emph{Case 3: the node is a placement node, and label $r$ is placed.} The run puts $r$ into the first open bin $B_j$ where it fits, or into a new bin if it fits in none and $b<k+1$. In the first case $B_j$ has fewer than $k-1$ items, since $k$ large items never fit together. The checker requires a child for every open bin with fewer than $k-1$ items, and one for a new bin if $b<k+1$. So the child for this placement is present and accepted. Its state is realized. The new facts are that $B_j\cup\{r\}$ fits (or $\{r\}$, for a new bin) and that $r$ does not fit in the earlier bins with fewer than $k-1$ items. All are true, and discarding a recorded fact does no harm. The induction hypothesis applies.
+
+\emph{Case 4: the node is a placement node, and label $r$ is rejected.} Then $b=k+1$, and the checker requires a rejection record. The non-fits of all $B_j\cup\{r\}$ are true and are added to the recorded facts. Let $a=N-r-1$ be the number of later labels. The record has one of two forms.
+\begin{itemize}[leftmargin=2em]
+\item It is a single proof that does not depend on $a$. It contains no packing leaf, and it uses the volume row \eqref{eq:volrow}, which is true for every $a\ge0$.
+\item It is a list of proofs for $a=0,\dots,A-1$, followed by a linear leaf for all $a\ge A$. If $a\ge A$, the strengthened volume row is true, so all rows of that last leaf hold and its combination is contradictory. So $a<A$, and we follow the proof for the actual value of~$a$.
+\end{itemize}
+It remains to show that an accepted proof, all of whose assumptions are true for $s$, yields a packing. We use induction on the proof.
+\begin{itemize}[leftmargin=2em]
+\item \emph{Linear leaf.} All its rows hold, and their combination is contradictory. So this leaf does not occur.
+\item \emph{Price leaf.} By \cref{lem:scan} the checker's search establishes the hypothesis of \cref{lem:priceleaf}. That lemma contradicts $\LP(s)\le k$. So this leaf does not occur either.
+\item \emph{Split on a multiset $P$.} Either $P$ fits or it does not. The checker has accepted a subproof for each outcome, and the one for the true outcome has only true assumptions. The induction hypothesis applies.
+\item \emph{Packing leaf.} Here $a$ is known, and the checker has verified that the $k+1$ cells contain each explicit label exactly once, together with the right number of placeholders. Let $C$ be a cell. If $C$ did not fit, its non-fit row would hold along with all other rows, contradicting the linear certificate for $C$. So every cell fits. Now replace the placeholder copies of $r$, one by one, by the later labels $r+1,\dots,N-1$. Each is at most as large as $r$, so every cell still fits. The cells then partition $\{0,\dots,N-1\}$ into $k+1$ fitting sets.
+\end{itemize}
+In every case $s$ packs into $k+1$ bins, which proves the claim.
+\end{proof}
+
+Nothing in the proof uses that the tree was produced by FFD. The heuristic serves only to make the tree small: most branches end in packings that FFD itself finds, and only rejections need certificates.
+
+\subsection{The certificates}
+\Cref{ss:discovery} describes how the trees were found. \Cref{tab:trees} summarizes the accepted trees. Ceilings $2$--$6$ share one JSON format and one checker (\lean{Mirup.Cert}). Ceiling $7$ uses a compact integer-stream format with gap variables built in and a separately verified checker (\lean{Mirup.Seven}). The ceiling-seven tree is cut after twelve placements so that its subtrees could be generated in parallel.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$k$ & $k(k-1)$ & states & linear & price & packing & splits & data\\
+\midrule
+2 & 2 & 2 & 1 & 0 & 0 & 0 & 27\,B\\
+3 & 6 & 15 & 11 & 2 & 0 & 1 & 545\,B\\
+4 & 12 & 178 & 151 & 14 & 0 & 6 & 7.9\,KB\\
+5 & 20 & 3{,}163 & 2{,}765 & 85 & 0 & 85 & 189\,KB\\
+6 & 30 & 74{,}760 & 95{,}505 & 2{,}517 & 3{,}660 & 1{,}652 & 8.1\,MB\\
+7 & 42 & 2{,}282{,}416 & 3{,}986{,}964 & 127{,}415 & 214{,}194 & 422{,}903 & 20.8\,MB\textsuperscript{$*$}\\
+\bottomrule
+\end{tabular}
+\caption{Accepted comparison trees. ``States'' counts prefix states visited, and ``linear'' counts Farkas certificates, including one per cell of each packing leaf. At ceiling seven, $42{,}210$ rejections carry separate tail records. ${}^*$xz-compressed.}
+\label{tab:trees}
+\end{table}
+
+\begin{example}[ceiling two]\label{ex:k2}
+The whole tree for $k=2$ is the $27$-byte string
+\begin{center}\texttt{[3,[0,0,1,3,1,5,1,6,1,7,1]]}.\end{center}
+Tag $3$ marks the root, where label $0$ can only open the first bin. Its one child, tag $0$, is a linear leaf; its entries are pairs of a row index and a multiplier. As in \cref{ss:leaves}, label $1$ is read as the eventually rejected item $\rho$. The five rows used are $s_\rho\le s_0$, $s_0\le U_1$, $U_2+s_\rho>1$, $U_3+s_\rho>1$, and the volume bound $s_\rho+U_1+U_2+U_3\le\LP\le2$. With these multipliers they add up to $0<0$. In words: the first bin already holds an item at least as large as $\rho$, and $\rho$ fits in neither other bin, so the total size exceeds $s_\rho+s_\rho+2(1-s_\rho)=2$.
+\end{example}
+
+From one ceiling to the next the number of states grows by factors $7.5$, $11.9$, $17.8$, $23.6$ and $30.5$. Two features of the data bear on the structural results. First, the repairs and extra splits at ceiling seven concentrate at intermediate cardinalities. About $80\%$ of both occur at residual item counts $20$--$26$, and none occur above $37$. So the near-maximum-cardinality theorem of \cref{sec:deficiency} (\cref{thm:deficiency}) would remove little of the computation, even though it settles the top of the range. Second, price leaves appear from ceiling three on. They are the only leaves that use the hypothesis $\LP\le k$ beyond the volume bound, and from ceiling six on their number grows faster than the number of states.
+
+\subsection{Finding the certificates}\label{ss:discovery}
+We describe the search at ceiling seven; at the lower ceilings it is the same in outline.
+
+\runin{Feasibility and Farkas leaves} At each state the constraints form a linear program in the sizes, with one extra variable: a common slack, at most $1$, in all strict inequalities. A dense simplex method in double precision maximizes the slack. If the maximum is $0$, the state is infeasible and the optimal dual solution is a Farkas combination. Each multiplier $a$ is replaced by a fraction whose denominator is the least $j<50{,}000$ for which $ja$ is within $10^{-6}$ of an integer. After clearing denominators, the integer combination is tested exactly against the integer rows and is recorded only if it is a valid contradiction. If the maximum is positive, the optimal point $\hat s$ is a list of sizes consistent with every comparison made so far, and it guides the rest of the search.
+
+\runin{Prices} At a rejection the search lists the maximal index patterns not excluded by a known nonfit. This is an antichain that is updated one nonfit at a time. It then maximizes the total price of the items, subject to every listed pattern costing at most $1$. If the optimum exceeds $k$, the prices, scaled by $10^9$ and rounded to integers, form a price leaf. Otherwise the dual solution is a fractional packing of cost at most $k$, and the patterns in its support are the candidates for a split.
+
+\runin{Repairs} If there is no price leaf, the search tries to pack the sizes $\hat s$ into $k+1$ bins. It puts the items, in a randomly perturbed decreasing order, into the least loaded bin and improves the result by moves and swaps. It makes up to twelve such attempts, followed by a depth-first search with a limit of $30{,}000$ steps. A packing of $\hat s$ becomes a packing leaf if, for each bin, assuming that the bin does \emph{not} fit is infeasible. If this fails for some bins, the heaviest of them is used for a split.
+
+\runin{Splits} If $\hat s$ is not packed, the search splits on a pattern from the support of the fractional packing. It prefers a pattern whose fitting is already infeasible, because then one branch closes at once. Such a pattern is first strengthened: its items are replaced, by bisection, with smaller ones for as long as its fitting stays infeasible. The resulting nonfit excludes more patterns from the next price problem.
+
+\runin{Unknown tail} A rejected item is followed by an unknown number of smaller items. The search treats the numbers $0,1,2,\dots$ in turn until the volume bound excludes all larger ones.
+
+\runin{Cost} We reran the ceiling-seven search on two processor cores. Visiting all $2{,}282{,}416$ states and recording their certificates took under a minute. The remaining work lies in the $42{,}210$ rejections that the linear constraints alone do not refute. A first pass allowed $220$ search nodes for each, closed all but $845$, and took about two minutes. A second pass allowed $15{,}000$ nodes and also derived splits from prices proportional to $\hat s$, rounded down at $32$ scales. It closed the remaining $845$ in under two minutes, using as many search nodes in total as the first pass used on all $42{,}210$. So the enumeration is cheap, and the difficulty lies in a few hundred rejections that need long chains of splits. The rerun produced a different tree with similar counts, which the C++ checker accepts. The stored certificate combines runs of several variants of the search.
+
+\subsection{Proof of the LP bound, and consequences}\label{ss:mainproof}
+
+\begin{proof}[Proof of \cref{thm:main}]
+For $k=1$, $\LP\le1$ forces total size at most $1$, so one bin suffices. For $2\le k\le7$, \cref{lem:sort} reduces the claim to sorted instances of at most $k(k-1)$ large items. \Cref{thm:sound}, applied to the tree of \cref{tab:trees}, settles these, with \cref{lem:scale} at $k=7$.
+For an arbitrary instance, apply the case $k=\lceil\LP\rceil$.
+\end{proof}
+
+\begin{corollary}\label{cor:min}\tier{L+N}
+Every counterexample to MIRUP has $\LP>7$, $\lceil\LP\rceil\ge 8$ and $\OPT\ge10$. The infimum
+$\LP^*$ of the LP values of counterexamples is attained, and
+\[
+7<\LP^*\le K=43\,113\,149\,994\,331\,200\,873\,106\,222\,680\,870\,246\,210 .
+\]
+\end{corollary}
+\begin{proof}
+The bounds $\lceil\LP\rceil\ge8$ and $\OPT\ge10$ are immediate from \cref{thm:main}. For attainment, let $k_0$ be the least LP ceiling of a counterexample; it exists by the disproof~\cite{OAI26}. Every counterexample of larger ceiling has LP value above $k_0$, so $\LP^*$ is the infimum over counterexamples of ceiling $k_0$. Given such a counterexample, delete its items of size at most $1/k_0$. By \cref{lem:reinsert} the residual instance still does not pack into $k_0+1$ bins. By \cref{lem:mono} its LP does not increase, and by minimality of $k_0$ its ceiling is still $k_0$. So the infimum is unchanged if we restrict to instances of at most $k_0(k_0-1)$ items larger than $1/k_0$. For these, a fitting multiset has fewer than $k_0$ labels. So both $\LP$ and $\OPT$ are determined by the number of items and the family of fitting count vectors with entries below $k_0$, and there are finitely many such pairs. For each pair the LP has finitely many variables, so its minimum is attained, the feasible set with bounded cost being compact. Hence the infimum is attained by some counterexample, and $\LP^*>7$ by \cref{thm:main}. The upper bound is \cref{thm:upper} in \hyperref[app:upper]{Appendix~\ref*{app:upper}}.
+\end{proof}
+
+\begin{corollary}\label{cor:optstar}\tier{L+N}
+$\OPT^*=\lceil\LP^*\rceil+2$.
+\end{corollary}
+\begin{proof}
+Put $k=\lceil\LP^*\rceil$, the least LP ceiling of a counterexample. Every counterexample has $\OPT\ge\lceil\LP\rceil+2\ge k+2$. Conversely, among the counterexamples with $\lceil\LP\rceil=k$ take one with the fewest items, and delete an item. By \cref{lem:mono} the LP ceiling does not increase. The rest is therefore not a counterexample, and it packs into $k+1$ bins. Putting the deleted item in a bin of its own gives $\OPT\le k+2$.
+\end{proof}
+
+\begin{corollary}[first-fit decreasing]\label{cor:ffd}\tier{L+N}
+If $\LP\le5$, then first-fit decreasing uses at most $\lceil\LP\rceil+1$ bins.
+\end{corollary}
+\begin{proof}
+Let $k=\lceil\LP\rceil$. For $k=1$ all items fit in one bin, so let $2\le k\le5$. FFD places the large items first. By \cref{lem:mono} and \ref{P:card} they form a sorted instance of at most $k(k-1)$ items with $\LP\le k$. By \cref{tab:trees} the accepted tree for ceiling $k$ contains no packing leaves. In the proof of \cref{thm:sound}, a rejection can then end only in linear and price leaves, and both contradict the hypotheses. So FFD never rejects a large item. By the argument of \cref{lem:reinsert} each small item fits in one of the $k+1$ bins.
+\end{proof}
+
+In Lean, the absence of packing leaves is checked by \lean{native\_decide} on the same stored trees. For comparison, the tight bound of FFD in terms of the optimum is $\tfrac{11}{9}\OPT+\tfrac69$~\cite{DLHT13}. \Cref{cor:ffd} instead compares FFD with the LP value, in a small range.
+
+\begin{remark}[the upper end]\label{rem:upper}
+\hyperref[app:upper]{Appendix~\ref*{app:upper}} gives an explicit recursive instance with $\LP=K$, an integer, and $\OPT=K+2$, using $86\,226\,300\,654\,171\,344\,877\,773\,247\,678\,031\,404\,003$ distinct sizes. It adapts Ripatti's slot trees~\cite{Rip26} to an encoding that allows up to fifteen items per bin, with three trees competing for one pool of durations as in~\cite{JOP26}. It has $3K\approx1.29\cdot10^{38}$ items. For comparison, the smallest explicit counterexample in~\cite{Rip26} has three items per bin and about $2.93\cdot10^{133}$ items~\cite[Sect.~5.1]{Rip26}. We expect much smaller counterexamples to exist.
+\end{remark}

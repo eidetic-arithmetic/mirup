@@ -1,0 +1,104 @@
+\section{Formalization and trust}\label{sec:formal}
+
+\subsection{What is formalized}
+The development~\cite{repo} uses the proof assistant Lean~4~\cite{MU21} and its library Mathlib~\cite{Mathlib20}, both in version \texttt{v4.38.0-rc2}. It has about $15{,}000$ lines and no \texttt{sorry}. It proves \cref{thm:main} for $k=1,\dots,7$ in the form stated there (for $k=1$ by the volume bound). The statements are \lean{Mirup.mirup\_le\_two}, \dots, \lean{Mirup.mirup\_le\_seven}, each of the form
+\begin{center}
+\lean{(s : Fin n} $\to$ \lean{$\mathbb R$) (hpos : $\forall$ i, 0 < s i) (hle : $\forall$ i, s i $\le$ 1)}\\ \lean{(hlp : LPle s k) : Packs s (k+1)}.
+\end{center}
+The development also proves every other labelled result. The file \lean{Mirup/Paper.lean} contains one declaration for each main result, and \cref{tab:names} matches these declarations to the results of this paper. The repository describes the modules (\texttt{formal/README.md}).
+
+The checker modules for ceiling seven import no Mathlib and are compiled to native code (\texttt{precompileModules}). Everything about real numbers lives in the soundness proofs, which are kernel-checked. The checkers themselves compute only with integers, lists and strings.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Declaration\\
+\midrule
+\multicolumn{2}{@{}l}{\emph{In the namespace} \lean{Mirup.Paper}}\\
+\Cref{lem:typelp} & \lean{type\_lp\_iff\_label\_lp}\\
+\Cref{thm:main} & \lean{mirup\_lp\_le\_seven}\\
+\Cref{cor:min} & \lean{counterexample\_bounds}, \lean{least\_lp\_attained},\\
+ & \lean{least\_lp\_attained\_of\_exists}\\
+\Cref{cor:optstar} & \lean{least\_opt}\\
+\Cref{cor:ffd} & \lean{ffd\_lp\_le\_five}\\
+\Cref{lem:slots} & \lean{ordered\_slots}\\
+\Cref{lem:compress} & \lean{compression}\\
+\Cref{lem:charging} & \lean{ordered\_charging}\\
+\Cref{thm:one} & \lean{one\_discard\_iff}\\
+\Cref{thm:two} & \lean{two\_discards\_iff}\\
+\Cref{cor:d12} & \lean{twelve\_sizes}\\
+\Cref{thm:triples} & \lean{exact\_volume\_fourteen}\\
+\Cref{lem:triplecert} & \lean{three\_slot\_profiles}\\
+\Cref{cor:dim} & \lean{exact\_volume\_max\_gap}\\
+\Cref{ex:harmonic} & \lean{harmonic\_instance}\\
+\Cref{prop:barrier} & \lean{barrier\_instance}, \lean{barrier\_basic}\\
+\Cref{thm:deficiency} & \lean{deficiency\_theorem}\\
+\Cref{cor:52} & \lean{large\_items\_bound}\\
+\Cref{lem:defineq} & \lean{deficiency\_inequality}\\
+\Cref{lem:balance} & \lean{cyclic\_balancing}\\
+\Cref{lem:clipped} & \lean{clipped\_savings}\\
+\Cref{cor:k8m12} & \lean{twelve\_size\_structure},\\
+ & \lean{twelve\_size\_structure\_optimal},\\
+ & \lean{twelve\_size\_opt}\\
+\Cref{prop:criterion} & \lean{size\_criterion}\\
+\Cref{rem:pifour} & \lean{three\_discards\_of\_light}\\
+\Cref{thm:upper} & \lean{explicit\_counterexample}, \lean{not\_mirup}\\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Supporting lemmas elsewhere}}\\
+\Cref{lem:price} & \lean{price\_bound}, \lean{volume\_le}\\
+\Cref{lem:mono} & \lean{LPle.comap}, \lean{LPle\_mono}\\
+\Cref{lem:reinsert} & \lean{PacksOn.reinsert}\\
+\Cref{lem:sort} & \lean{mirup\_of\_sorted}\\
+\Cref{lem:scale} & \lean{exists\_scale}, \lean{packed\_of\_strict}\\
+\Cref{lem:gaps} & \lean{dot\_nonneg}; at ceiling seven, \lean{telescope}\\
+\Cref{lem:scan} & \lean{scan\_sound}, \lean{scan7\_sound}\\
+\Cref{lem:priceleaf} & \lean{price\_sound}\\
+\Cref{thm:sound} & \lean{checkTree\_sound}, \lean{check\_sound}\\
+Packing leaves (\cref{ss:leaves}) & \lean{subst\_one}, \lean{dummies\_pack}\\
+\Cref{lem:pairleaf} & \lean{leaf\_sound}\\
+\Cref{thm:pair} & \lean{pair\_accepted}, \lean{pi\_eight\_three\_of\_check}\\
+\Cref{lem:stagger} & \lean{stagger}\\
+\Cref{lem:encode} & \lean{wt\_le\_of\_fits}, \lean{fits\_of\_wt\_le},\\
+ & \lean{job\_of\_fits}, \lean{fits\_of\_job}\\
+\Cref{lem:lpK} & \lean{lp\_le}, \lean{le\_lp}\\
+\bottomrule
+\end{tabular}
+\caption{Lean declarations for the results of this paper. \lean{least\_lp\_attained\_of\_exists} proves attainment under the hypothesis that some counterexample exists, and \lean{least\_lp\_attained} removes the hypothesis by \cref{thm:upper}.}
+\label{tab:names}
+\end{table}
+
+\subsection{Trust tiers}
+The acceptance statements
+\begin{center}\lean{tree$k$\_accepted : checkTree $k$ (parse data$k$) = true}\end{center}
+are proved by \lean{native\_decide}. They therefore trust the Lean compiler and runtime in addition to the kernel. \lean{\#print axioms Mirup.mirup\_le\_seven} reports the three standard axioms (\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}) and one \lean{native\_decide} axiom for the acceptance of the ceiling-seven data. The same holds for each other ceiling. For the size bound, \lean{Mirup.Paper.twelve\_sizes} depends on the three standard axioms and on seven \lean{native\_decide} axioms: the acceptance of the trees for ceilings $2$ to $7$ and of the two-discard certificate of \hyperref[app:pair]{Appendix~\ref*{app:pair}}. The soundness theorems, the reductions and \lean{mirup\_of\_sorted} use the standard axioms only. Kernel-only evaluation is not practical. The parser uses well-founded recursion, which the kernel does not unfold, and even for ceiling two it fails to reduce. Ceiling seven takes about five minutes of native evaluation.
+
+Independently of Lean, every tree was replayed by two earlier integer checkers written against the mathematical description of \cref{sec:trees}. Deliberately corrupted certificates were rejected by the Lean checkers: a changed multiplier, price, tree structure, packing cell, row index or tail record.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{@{}p{0.46\textwidth}p{0.1\textwidth}p{0.36\textwidth}@{}}
+\toprule
+Result & Tier & Certificate\\
+\midrule
+Reductions (\cref{lem:price,lem:mono,lem:reinsert,lem:sort,lem:scale}) & \tier{L} & Lean, standard axioms\\
+Soundness of trees (\cref{thm:sound}) & \tier{L} & Lean, standard axioms\\
+$\LP\le k\Rightarrow\OPT\le k+1$, $k\le7$ (\cref{thm:main}) & \tier{L+N} & Lean and \lean{native\_decide} on data; also replayed by two other checkers\\
+Label LP equals type LP (\cref{lem:typelp}) & \tier{L} & Lean, standard axioms\\
+Attainment of $\LP^*$, $7<\LP^*\le K$, $\OPT^*=\lceil\LP^*\rceil+2$ (\cref{cor:min,cor:optstar}) & \tier{L+N} & Lean; finite LP minimum by compactness\\
+Deficiency theorem, its lemmas and corollary (\cref{thm:deficiency,lem:defineq,lem:balance,lem:clipped,cor:52}) & \tier{L} & Lean, standard axioms\\
+Ordered slots, compression, charging, $\Pi(L,2)$ (\cref{lem:slots,lem:compress,lem:charging,thm:one}) & \tier{L} & Lean, standard axioms\\
+$\Pi(L,3)$, $L\le8$ (\cref{thm:two}) & \tier{L+N} & $129{,}287$ leaves; Lean checker proved sound (\hyperref[app:pair]{Appendix~\ref*{app:pair}}); also C++\\
+Barrier instance (\cref{prop:barrier}) & \tier{L+N} & Lean; \lean{native\_decide} for the $1{,}352{,}078$ eleven-column multisets\\
+Harmonic instance (\cref{ex:harmonic}) & \tier{L} & Lean, standard axioms\\
+$d^*\ge12$ (\cref{cor:d12}) & \tier{L+N} & Lean, end to end\\
+$\Pi(3,5)$ and $\Pi(3,6)$ (\cref{lem:triplecert}) & \tier{L+N} & $92{,}081$ price bounds; Lean checker proved sound; also Python and C++\\
+Exact-volume triples (\cref{thm:triples,cor:dim}) & \tier{L+N} & Lean, uses the rows above\\
+FFD for $\LP\le5$ (\cref{cor:ffd}) & \tier{L+N} & Lean; \lean{native\_decide} also checks that the trees have no packing leaves\\
+Reduction to $(8,12)$, criterion for $D$ sizes (\cref{cor:k8m12,prop:criterion}) & \tier{L+N} & Lean, uses the rows above\\
+Counterexample: $\LP=K$, $\OPT=K+2$, $d$ sizes (\cref{thm:upper}) & \tier{L} & Lean, standard axioms; $K$ and $d$ also in Python\\
+\bottomrule
+\end{tabular}
+\caption{How each result is established.}
+\label{tab:trust}
+\end{table}

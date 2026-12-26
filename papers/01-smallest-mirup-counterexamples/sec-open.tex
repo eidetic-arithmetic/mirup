@@ -1,0 +1,18 @@
+\section{Open problems}\label{sec:open}
+
+\runin{Twelve or thirteen}
+The sharpest open question is \cref{prob:74}: decide $\Pi(7,4)$ on twelve nondecreasing integer columns of height at most $7$. \Cref{sec:twelve} explains what either answer would give.
+
+\runin{Ceiling eight}
+A counterexample with $\lceil\LP\rceil=8$ would have $\OPT\ge10$, at most $52$ items larger than $1/8$ (\cref{cor:52}), and, if it had $12$ sizes and the fewest items among such, the support structure of \cref{cor:k8m12}. Extending \cref{thm:main} to ceiling eight would prove $\LP^*>8$ and $\OPT\ge11$ for every counterexample. By \cref{cor:k8m12} it would also give $d^*\ge13$, without deciding $\Pi(7,4)$.
+
+The hard cases grow faster than the tree. From ceiling six to seven the states grew by a factor of $30$, but the packing leaves by $59$ and the extra splits by $256$. If these factors persisted, ceiling eight would have about $10^8$ states and $10^8$ extra splits. The search at ceiling seven took only minutes (\cref{ss:discovery}), so the main obstacle may be the size of the certificate. The present checker already needs about $5$\,GB of memory at ceiling seven, and ceiling eight would need one that processes the tree in pieces. We know of no mathematical obstruction.
+
+\runin{The gap between $12$ and $10^{37}$}
+We expect the lower bounds above to be far from the truth. The upper bounds come from constructions built for asymptotic growth rather than economy. A small explicit counterexample, even one with thousands of sizes, would be valuable. Adversarial searches over half-integral odd-cycle supports at ceilings $8$--$10$ found instances defeating first-, best- and worst-fit decreasing together. Every one of them packed into $\lceil\LP\rceil+1$ bins after a single local repair. This is weak evidence.
+
+\runin{Dense instances}
+\Cref{thm:deficiency} covers deficiencies up to about $k/3$. Whether MIRUP holds for all instances of more than $(1-\varepsilon)k(k-1)$ large items, for a fixed $\varepsilon>0$ and all large $k$, is open.
+
+\runin{Exact volume}
+By \cref{cor:dim} and the unbounded gaps of Mehta~\cite{Meh26}, the least $d$ with $\Delta_d\ge2$ exists and is at least $14$. In the proof of \cref{thm:triples} with $r=15$, the only case not covered is $h=8$. So $\Delta_{14}=1$ would follow from $\Pi(3,7)$, or from an extension of \cref{thm:main} to ceiling eight.

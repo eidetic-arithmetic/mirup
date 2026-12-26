@@ -1,0 +1,107 @@
+\section{An explicit counterexample}\label{app:upper}
+
+\begin{theorem}\label{thm:upper}\tier{L}
+There is a rational instance with $\LP=K$ and $\OPT=K+2$ that uses $d$ distinct sizes, where
+\begin{align*}
+K&=43\,113\,149\,994\,331\,200\,873\,106\,222\,680\,870\,246\,210,\\
+d&=86\,226\,300\,654\,171\,344\,877\,773\,247\,678\,031\,404\,003 .
+\end{align*}
+In particular $\LP^*\le K$ and $d^*\le d$.
+\end{theorem}
+
+\runin{Idea} A packing into $K+1$ bins can leave at most fourteen durations outside jobs, because every bin that is not a job weighs at most $14$ and the total weight is $15K$. Each of the three trees forces at least five such durations. The branching numbers are chosen so that if a tree loses fewer than five, a descent through its seven levels produces seven jobs through one point, which contradicts a cut bound of six.
+
+The construction follows Ripatti's slot trees~\cite{Rip26}: the geometry of \hyperref[ss:geom]{Appendix~\ref*{ss:geom}}, the grouping of ranks, the cut bound and the descent argument are his. The pool of durations shared by several trees is taken from Jansen, Ohnesorge and Pirotton~\cite[Sect.~3]{JOP26}; competing trees already appear in the disproof~\cite{OAI26}, as described in~\cite{Rip26}. The changes are an encoding that allows up to fifteen items per bin, unequal root parameters, and branching numbers that depend on each path's rank residues. They reduce the size from about $2.93\cdot10^{133}$ items to $3K\approx1.29\cdot10^{38}$ items. Our slot lengths depend only on the visiting order and grow faster than Ripatti's, which shortens the geometric argument. The theorem is formalized in Lean (\lean{explicit\_counterexample}) for exactly the instance described here. Independently, a short program (\texttt{experiments/explicit-counterexample/verify\_gap.py}) checks the finite arithmetic: the catalogue of weight-$15$ bins, the final packing and the values of $K$ and $d$.
+
+\subsection{Three slot trees}\label{ss:geom}
+There are three ordered trees, indexed $j=1,2,3$. Each internal node $u$ has a depth $p\in\{0,\dots,6\}$, a \emph{parameter} $C_u\ge1$ and a \emph{residue} $z_u\in\{0,\dots,5\}$. The root of tree $j$ has $(C,z)=(5j,0)$. A node with parameter $C$ has $6C$ \emph{slots}, indexed $0,\dots,6C-1$ from left to right, each containing one child. Children at depth $7$ are \emph{leaves}. For $p<6$, child $i$ of a node $(p,z,C)$ has residue $(z+i)\bmod 6$ and parameter
+\begin{equation}\label{eq:param}
+C_i=C+\sum_{m=0}^{i}\mathbf 1\bigl[6\mid z+p+m\bigr]+\sum_{m=0}^{i-1}\Bigl(4-p+\Bigl\lceil\frac{((z+m)\bmod 6)+p+1}{6}\Bigr\rceil\Bigr).
+\end{equation}
+Each summand of the second sum is nonnegative because $p\le5$. Let $k_j$ be the sum of the parameters of the internal nodes of tree $j$, and $K=k_1+k_2+k_3$.
+
+Since \eqref{eq:param} gives $C_i\le C+(i+1)+8i\le61C$, all parameters are at most $\beta=15\cdot61^7$. Define slot lengths
+\begin{equation}\label{eq:lengths}
+\lambda_0=18\beta+1,\qquad \lambda_{r+1}=6\beta\bigl(6\beta(\lambda_r+1)+1\bigr)+1 .
+\end{equation}
+Visit the internal nodes of tree~1, then tree~2, then tree~3, each in left-to-right postorder, and number them $0,1,2,\dots$ in this order. Let $u$ be the node with number $r$, and let it have $b=6C$ children of widths $w_0,\dots,w_{b-1}$, where leaves have width $1$. Its slots have length $L_u=\lambda_r$, and its window has width
+\[
+W_u=b(L_u+1)-1 .
+\]
+In local coordinates slot $i$ is $[S_i,S_i+L_u]$ with $S_i=i(L_u+1)$. Child $i$ is placed with its left end at $S_i+o_i$, where $o_{b-1}=1$ and $o_i=o_{i+1}+w_{i+1}+2$. Each root starts at $0$. All coordinates are integers.
+
+The lengths are chosen so that two facts hold. First, the window of node $r$ is shorter than every slot of a node visited later, in any tree, because $W_u<6\beta(\lambda_r+1)<\lambda_{r+1}$. Second, every child lies strictly inside its slot. Indeed, each child is a leaf or was visited before $u$, so
+\[
+1+\sum_i(w_i+2)\le\lambda_r ,
+\]
+by \eqref{eq:lengths}: at depth $6$ the left side is $1+3b\le18\beta+1$, and at smaller depth $w_i+2\le6\beta(\lambda_{r-1}+1)+1$. In particular $o_0+w_0<L_u$, and $o_i+w_i\le o_0+w_0$ for every $i$.
+
+\begin{lemma}[staggering, after~{\cite[Lemma~2]{Rip26}}]\label{lem:stagger}\tier{L}
+Every interval $[x,y]$ inside the window of $u$ with $x,y$ integers and $y-x\ge L_u$ contains the window of a child of $u$.
+\end{lemma}
+\begin{proof}
+Use local coordinates. Child $b-1$ starts at $S_{b-1}+1$. If $x>S_{b-1}+1$, then $y>S_{b-1}+1+L_u>W_u$, which is impossible. So there is a least $i$ with $x\le S_i+o_i$, and it remains to see that $S_i+o_i+w_i\le y$. For $i=0$ this holds since $o_0+w_0<L_u\le y$. For $i\ge1$ we have $x\ge S_{i-1}+o_{i-1}+1=S_i-L_u-1+o_i+w_i+3$, so $y\ge x+L_u>S_i+o_i+w_i$.
+\end{proof}
+
+\subsection{Lists, sizes and the LP}
+Fix a tree $j$. Its $6k_j$ slot starts are distinct, and so are its slot ends. Sort each list and cut it into consecutive groups of six. Retain the first start and the last end of each group. This gives $k_j$ \emph{start labels} and $k_j$ \emph{end labels}. Each node $u$ contributes $C_u$ \emph{duration labels} of length $L_u$, and durations from all three trees form one pool. A \emph{job} of tree $j$ is a triple of a start label $s$ and an end label $e$ of tree $j$ and a duration $\ell$ of any tree, with $s+\ell\le e$.
+
+Let $M=\lambda_N$, where $N$ is the number of internal nodes of the three trees. It exceeds every coordinate and every duration. Give each label an integer weight $\omega$, an offset $a$ and a coordinate $c$:
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+label & $\omega$ & $a$ & $c$\\
+\midrule
+duration $\ell$ & $8$ & $-2$ & $\ell$\\
+start of tree $j$ & $j$ & $1$ & $s$\\
+end of tree $j$ & $7-j$ & $1$ & $-e$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The size of a label is $\bigl(\omega+(a+c/(100(M+1)))/100\bigr)/15$.
+
+\begin{lemma}\label{lem:encode}\tier{L}
+A multiset of labels of total weight at most $14$ fits, one of weight at least $16$ does not, and one of weight exactly $15$ fits if and only if it is a job.
+\end{lemma}
+\begin{proof}
+All sizes exceed $1/16$, so at most $15$ labels fit. On at most $15$ labels the perturbation terms total less than $0.31$ in absolute value, which settles weights other than $15$. For weight $15$ the integer part of the perturbation is $\sum a$, equal to the number of endpoints minus twice the number of durations. A weight-$15$ multiset contains at most one duration. Without one, $\sum a$ is the number of labels. With one, the remaining weight $7$ needs at least two endpoints, so $\sum a\ge0$, with equality exactly for one start and one end of weights summing to $7$: $\{1,6\}$, $\{2,5\}$ or $\{3,4\}$, a start and an end of the same tree. The coordinate part has absolute value below $0.15$. So a weight-$15$ bin fits if and only if it is a start of some tree $j$, an end of the same tree and a duration with $s+\ell-e\le0$.
+\end{proof}
+
+\begin{lemma}\label{lem:lpK}\tier{L}
+$\LP=K$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:encode} the prices $\omega/15$ are dual feasible, and they sum to $\sum_jk_j(j+(7-j)+8)/15=K$. Conversely, give each original slot $[S,S+L]$ of tree $j$ the job consisting of the retained start of its start group, a duration label of its own node, and the retained end of its end group, with weight $1/6$. Distribute the $6C$ slots of a node evenly over its $C$ duration labels. The retained start is at most $S$ and the retained end at least $S+L$, so each triple is a job. Each label is covered exactly once, and the cost is $\sum_u 6C_u/6=K$.
+\end{proof}
+
+\subsection{\texorpdfstring{$K+1$}{K+1} bins do not suffice}
+Suppose a packing into $K+1$ bins exists, and let $k_j-d_j$ be the number of its bins that are jobs of tree $j$. These bins weigh $15$ each, and by \cref{lem:encode} the others weigh at most $14$. The total weight is $15K$, and $r=d_1+d_2+d_3$ durations lie outside jobs. Hence $15K\le15(K-r)+14(r+1)$, so $r\le14$. We show $d_j\ge5$ for $j=3,2,1$ in turn, which gives $r\ge15$, a contradiction. Fix $j$, assume $d_l\ge5$ for $l>j$, and suppose $d_j\le4$.
+
+\runin{Cut bound} Let $x$ be a point that is not a slot endpoint of tree $j$. Let $a$ and $c$ be the numbers of original starts and ends of tree $j$ left of $x$, so $a-c\le7$ is the number of slots containing $x$. At most $\lceil a/6\rceil$ retained starts lie left of $x$, and at least $\lfloor c/6\rfloor-d_j$ jobs of tree $j$ end left of $x$. Every job starts no later than it ends, so the number of jobs of tree $j$ containing $x$ is at most
+\begin{equation}\label{eq:cut}
+\Bigl\lceil\frac a6\Bigr\rceil-\Bigl\lfloor\frac c6\Bigr\rfloor+d_j .
+\end{equation}
+Writing $c=6u+\rho$, this is $\lceil(\rho+a-c)/6\rceil+d_j\le2+4=6$.
+
+\runin{Residues} For a node $u$ of depth $p$ and residue $z$, the number of starts of tree $j$ left of the window of $u$ is congruent to $z+p$ modulo $6$. This follows by induction, since every subtree has a multiple of six slots. Hence the start of slot $m$ of $u$ is retained if and only if $6\mid z+p+m$. Likewise, just right of the window of child $m$ of $u$ there are $c\equiv z+m$ ends to the left, and $p+1$ slots contain the point.
+
+\runin{Long jobs} Fix an internal node $v$ of tree $j$ with window $[\alpha,\beta]$. Call a job \emph{long} if its duration is at least $L_v$. The durations of length at least $L_v$ are the $C_v$ labels of $v$, the $A$ labels of nodes of tree $j$ visited after $v$, and all labels of trees $l>j$. Trees $l<j$ cannot use them, since their windows are narrower than $L_v$. At most $r$ of these durations are outside jobs, and trees $l>j$ use at most $\sum_{l>j}(k_l-d_l)$. Original ends right of $\beta$ belong to nodes visited after $v$, so they form a suffix of at most $6A$ ends, which contains at most $A$ retained ends. So at least
+\[
+C_v-r+\sum_{l>j}d_l\ \ge\ C_v-14+5(3-j)\ =\ C_v-5j+1
+\]
+long jobs of tree $j$ end at or before $\beta$.
+
+\runin{Descent} We select one job at each depth along a root-to-leaf path. At the current node $v$, previous jobs have been selected at the strict ancestors of $v$, and each contains the window of $v$. We count long jobs of tree $j$ that end by $\beta$ but start before $\alpha$. Each such job starts at an original start in one of two places.
+\begin{itemize}[leftmargin=2em]
+\item In slot $m\le i$ of a strict ancestor $u$, where the path to $v$ passes through slot $i$ of $u$. By the residue rule, at most $\sum_{m\le i}\mathbf 1[6\mid z_u+p_u+m]$ such starts are retained.
+\item In the subtree of child $m<i$ of such an ancestor $u$. Such a job exits that child's window, because its duration exceeds the window's width. So it contains the point $x$ just right of the window. By the residue rule and \eqref{eq:cut}, at most $\lceil(((z_u+m)\bmod6)+p_u+1)/6\rceil+4$ jobs contain $x$. The $p_u$ jobs selected above $u$ also contain $x$ but start outside the child. So at most $4-p_u+\lceil(((z_u+m)\bmod6)+p_u+1)/6\rceil$ jobs start in the child.
+\end{itemize}
+By \eqref{eq:param} these bounds telescope along the path to at most $C_v-C_{\mathrm{root}}=C_v-5j$. So at least one long job of tree $j$ lies inside $[\alpha,\beta]$. It is new: each earlier selection has length at least $L_u$ for a strict ancestor $u$, which exceeds the width of the window of $v$. Its length is at least $L_v$, so by \cref{lem:stagger} it contains the window of a child of $v$. Continue from that child.
+
+After seven selections the window of a leaf lies in seven jobs of tree $j$. Its midpoint is not an integer, so it is not a slot endpoint, and it lies in seven jobs, contradicting the cut bound. Hence $d_j\ge5$.
+
+\subsection{\texorpdfstring{$K+2$}{K+2} bins suffice}
+For completeness, in each node of each tree request the slots with indices $5,11,17,\dots$, each with a duration label of its own node. A prefix of $a$ original starts contains the first $a_u$ slots of each node $u$ and $\sum_u\lfloor a_u/6\rfloor\le\lceil a/6\rceil$ requests, so starts can be assigned greedily in increasing order. A prefix of $c$ original ends contains $(c-R)/6$ requests, where $R=\sum_u(c_u\bmod 6)$, and $\lfloor c/6\rfloor$ retained ends. So each complementary suffix lacks $\lfloor R/6\rfloor$ ends. Only nodes whose windows straddle the cut have nonzero residue, at most one per depth, so $R\le35$ and the shortage is at most $5$. Deleting the five requests of each tree with the latest ends leaves a greedy assignment of ends. This gives $K-15$ jobs. What remains is $15$ durations and five labels of each weight $1,\dots,6$. They fit into $17$ bins of weights $(8,6)$, $(8,5,1)$ and $(8,4,2)$, five each, plus $(3,3,3)$ and $(3,3)$. Hence $\OPT=K+2$.
+
+\subsection{Counting}
+Starts within a tree are distinct, and so are ends. The six endpoint classes have distinct weights, and durations of different nodes have different lengths. So the number of distinct sizes is $d=2K+N$, where $N$ is the number of internal nodes. For fixed $(p,z)$, the sum of $C$, or of $1$, over a subtree rooted at a node with parameter $C$ is a polynomial in $C$ of degree at most $7-p$. Indeed, writing $i=6u+t$, the child parameter in \eqref{eq:param} is affine in $(C,u)$ for each fixed $t$, and summing over $u<C$ raises the degree by one. The program evaluates these polynomials by forward differences and finds $K$ as stated and $N=665\,508\,943\,131\,560\,802\,316\,290\,911\,583$, hence $d=2K+N$.

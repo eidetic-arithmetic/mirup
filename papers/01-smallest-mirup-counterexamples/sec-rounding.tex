@@ -1,0 +1,144 @@
+\section{At least twelve sizes}\label{sec:rounding}
+
+The classical route to MIRUP for few sizes takes a basic optimal solution, rounds its positive coefficients up and discards a few of the resulting bins. In the residual-instance form of Scheithauer and Terno, all coefficients lie in $(0,1)$, rounding up uses $m$ bins for a support of size $m$, and MIRUP follows at once when $\LP>m-2$~\cite{ST97,NST98}. This section asks when \emph{more} bins can be discarded. It isolates the integer problem behind that question, shows when one or two bins can be discarded, and deduces that every counterexample has at least $12$ distinct sizes (\cref{cor:d12}). \Cref{sec:limits} shows by explicit instances where the method fails.
+
+\subsection{Ordered slots and surplus}
+Let the instance have types $1,\dots,d$ in decreasing order of size $\sigma_1>\dots>\sigma_d$, with demands $b$. The \emph{equality LP} $\min\{\one^\top x: Ax=b,\ x\ge0\}$ over all patterns has the same value as the type LP of \cref{lem:typelp}, since excess occurrences can be deleted from patterns. Let $x$ be a basic optimal solution of the equality LP. Its positive support has size $m\le d$. A \emph{slot} of type $i$ accepts any one item of size at most $\sigma_i$. Let $B$ be the $d\times m$ matrix of prefix counts: $B_{ij}$ is the number of slots of types $1,\dots,i$ in support column~$j$.
+
+\begin{lemma}[ordered slots]\label{lem:slots}\tier{L}
+A multiset $S$ of supported columns, used as bins, accommodates all items if and only if $\sum_{j\in S}B_{\cdot j}\ge Bx$ in every coordinate.
+\end{lemma}
+\begin{proof}
+Necessity: items of the $i$ largest types must occupy slots of those types. Sufficiency: assign items in decreasing order of size, each to any free slot of a type at least as large. By the prefix inequality a free slot always exists.
+\end{proof}
+
+Suppose all coefficients lie in $(0,1)$, so rounding up uses all $m$ columns once. Put $y=\one-x\in(0,1)^m$. The \emph{surplus} $E=By=B\one-Bx$ is an integral, nondecreasing vector. By \cref{lem:slots}, a set $D$ of columns can be discarded if and only if $\sum_{j\in D}B_{\cdot j}\le E$. Since $\sum_jy_j=m-\LP$, reaching $\lceil\LP\rceil+1$ bins means discarding $m-\lceil\LP\rceil-1$ columns from a list of excess mass $\sum_jy_j$.
+
+\subsection{The profile problem}
+The data $(B,E,y)$ can be normalized so that only integer monotone vectors remain.
+
+\begin{definition}\label{def:profile}
+Let $L\ge1$ and $r\ge2$, and put $e=(1,2,\dots,(r-1)L-1)$. The \emph{profile implication} $\Pi(L,r)$ states the following. Let $v_1,\dots,v_N$ be nondecreasing integer vectors in $\{0,\dots,L\}^{(r-1)L-1}$ and $y_1,\dots,y_N\in(0,1]$, with $\sum_jy_j\ge r$ and $\sum_jy_jv_j\le e$. Then some $r-1$ distinct indices $D$ satisfy $\sum_{j\in D}v_j\le e$.
+\end{definition}
+
+Extending each vector constantly shows that $\Pi(L+1,r)$ implies $\Pi(L,r)$.
+
+\begin{lemma}[compression]\label{lem:compress}\tier{L}
+Suppose all supported columns have at most $L$ slots, $\sum_jy_j\ge r$, and $\Pi(L,r)$ holds. Then some $r-1$ columns can be discarded.
+\end{lemma}
+\begin{proof}
+For $\tau=1,\dots,(r-1)L-1$, let $i(\tau)$ be the last row with $E_i\le\tau$, or $0$ if there is none, and put $v_j(\tau)=B_{i(\tau),j}$, with $B_{0,j}=0$. Each $v_j$ is nondecreasing with entries in $[0,L]$, and $\sum_jy_jv_j(\tau)=E_{i(\tau)}\le\tau$. Let $D$ be the indices supplied by $\Pi(L,r)$. For a row $i$ there are three cases. If $E_i=0$, then $B_{ij}=0$ for every $j$, because all $y_j>0$. If $1\le E_i\le(r-1)L-1$, then $i\le i(E_i)$, so $\sum_DB_{ij}\le\sum_Dv_j(E_i)\le E_i$. If $E_i\ge(r-1)L$, the bound is automatic since $|D|=r-1$.
+The proof uses only $\sum_jy_jB_{ij}\le E_i$, and $\Pi(L,r)$ only for families of as many profiles as there are columns.
+\end{proof}
+
+The same compression shows that arbitrary nonnegative integer budget sequences, even non-monotone ones, reduce to the standard budget $e$. So $\Pi(L,r)$ is the general form of the problem.
+
+\subsection{Ordered charging and one discard}
+
+\begin{lemma}[ordered charging]\label{lem:charging}\tier{L}
+Let $\mu_1,\dots,\mu_s\ge0$ and $0<a_1\le\dots\le a_s$ satisfy $\sum_{j\le p}a_j\mu_j\le\beta_p$ for all $p$, with $\beta_0=0$. Then
+\[
+\sum_j\mu_j\le\sum_{p=1}^s\frac{\beta_p-\beta_{p-1}}{a_p}.
+\]
+No monotonicity of $\beta$ is needed.
+\end{lemma}
+\begin{proof}
+With $C_p=\sum_{j\le p}a_j\mu_j$, summation by parts gives $\sum\mu_j=C_s/a_s+\sum_{p<s}C_p(1/a_p-1/a_{p+1})$, a combination with nonnegative coefficients. Replace $C_p$ by $\beta_p$ and sum by parts back.
+\end{proof}
+
+\begin{theorem}\label{thm:one}\tier{L}
+$\Pi(L,2)$ holds if and only if $H_L-1<2$, that is, if and only if $L\le10$.
+\end{theorem}
+\begin{proof}
+Suppose no single vector satisfies $v_j\le e$. Charge each vector to the first coordinate $\sigma$ with $v_j(\sigma)\ge\sigma+1$, and let $\mu_\sigma$ be the total weight charged to $\sigma$. By monotonicity, every vector charged at some $\sigma\le\tau$ has $v_j(\tau)\ge\sigma+1$. Hence $\sum_{\sigma\le\tau}(\sigma+1)\mu_\sigma\le\tau$. \Cref{lem:charging} with $a_\sigma=\sigma+1$ and $\beta_\tau=\tau$, for $1\le\sigma\le L-1$, gives $\sum_j y_j=\sum_\sigma\mu_\sigma\le H_L-1$. Conversely, the vectors $u_\sigma(\tau)=(\sigma+1)\mathbf 1[\tau\ge\sigma]$ with weights $1/(\sigma+1)$, for $\sigma=1,\dots,L-1$, satisfy $\sum_\sigma u_\sigma(\tau)/(\sigma+1)=\tau$, each violates $e$ at $\sigma$, and their total weight is $H_L-1$. This exceeds $2$ at $L=11$, where $H_{11}-1=55991/27720$, while $H_{10}-1=4861/2520<2$.
+\end{proof}
+
+\subsection{Two discards}
+
+\begin{theorem}\label{thm:two}\tier{L+N}
+$\Pi(L,3)$ holds for every $L\le8$.
+\end{theorem}
+\begin{proof}
+The proof is a branch-and-bound certificate for $\Pi(8,3)$ with $129{,}287$ integer price leaves. \hyperref[app:pair]{Appendix~\ref*{app:pair}} defines the certificate format and proves the verifier sound. The verifier is written in Lean, its soundness is proved there, and it accepts the certificate under \lean{native\_decide}; an independent C++ verifier also accepts it. So $\Pi(8,3)$ holds by \cref{thm:pair}, and the cases $L<8$ follow from it by monotonicity in $L$.
+\end{proof}
+
+For $L\le7$, which is all that the size bound below needs, there is also a smaller certificate with $1{,}186$ leaves, checked by Python and C++.
+
+\subsection{The size bound}
+
+\begin{theorem}\label{cor:d12}\tier{L+N}
+Every MIRUP counterexample has at least $12$ distinct sizes.
+\end{theorem}
+\begin{proof}
+Suppose a counterexample with at most $11$ sizes exists, and take one with the fewest items. Put $k=\lceil\LP\rceil$, so $k\ge8$ by \cref{thm:main}.
+
+First, all sizes exceed $1/k$. Otherwise delete the small items. The result has fewer items and at most as many sizes, and by \cref{lem:mono} its LP ceiling is at most $k$. By minimality it packs into $k+1$ bins, and \cref{lem:reinsert} reinserts the small items.
+
+Second, take a basic optimal solution of the equality LP; it has $m\le d\le11$ positive coefficients. Every coefficient is below $1$. If $x_P\ge1$, remove the items of one copy of $P$, truncating $P$ to the demand. The remaining instance has LP at most $k-1$ and fewer items. By minimality it packs into $k$ bins, and adding the bin $P$ gives $k+1$. Hence rounding up uses $m$ bins, and $m\ge k+2$ since we are at a counterexample. With $\sum y=m-\LP\ge m-k=:r$ and columns of height $L\le k-1$, \cref{lem:compress} reduces to $\Pi(k-1,r)$.
+
+The possibilities with $8\le k$ and $k+2\le m\le 11$ are $(k,m)\in\{(8,10),(8,11),(9,11)\}$. For $r=2$, $\Pi(L,2)$ with $L\le 8$ holds by \cref{thm:one}. For $(8,11)$, $r=3$ and $\Pi(7,3)$ holds by \cref{thm:two}. In every case $r-1$ columns can be discarded, leaving $k+1$ bins, a contradiction.
+\end{proof}
+
+\subsection{An application: exact-volume triples}\label{ss:triples}
+Yuan and Sun~\cite{YTS26} study instances $I$ of $3m$ items with sizes in $(1/4,1/2)$ whose total size and LP value both equal $m$. In their LP a pattern is a set of items, so it cannot use a size more often than $I$ does. Let $s_1,\dots,s_t$ be the distinct sizes of $I$, and let $n\in\Z_{>0}^t$ be the vector of their multiplicities. The \emph{full patterns} of $I$ and their polytope are
+\[
+Z_I=\Bigl\{p\in\Z_{\ge0}^t:\ \sum_ip_i=3,\ \sum_ip_is_i=1,\ p\le n\Bigr\},\qquad P_I=\operatorname{conv}Z_I .
+\]
+Because the total size equals the LP value, an optimal LP solution uses only full patterns and covers every item exactly, so $n=\sum_{p\in Z_I}y_pp$ for some $y\ge0$. Two numbers measure the complexity of $I$: the dimension $d(I)=\dim P_I$, and the least number $\rho(I)$ of nonintegral coefficients $y_p$ in such a representation of $n$. Define
+\[
+\Delta_d=\max\{\OPT(I)-m:\ d(I)\le d\},\qquad \Phi_s=\max\{\OPT(I)-m:\ \rho(I)\le s\}.
+\]
+Both conditions read ``at most'', so $\Delta_d$ and $\Phi_s$ are nondecreasing. Yuan and Sun prove that $\Phi_s=1$ for $6\le s\le11$ and $\Delta_d=1$ for $5\le d\le10$, and they leave $\Delta_{11}$ open. The LP bound and the profile problem together go three steps further.
+
+Our LP is the unrestricted one, and our theorem drops the condition $p\le n$ as well.
+
+\begin{theorem}\label{thm:triples}\tier{L+N}
+Let $n$ be the multiplicity vector of an instance of $3m$ items with distinct sizes $s_1,\dots,s_t$. Suppose $n=\sum_py_pp$ with $y\ge0$, where $p$ ranges over the vectors in $\Z_{\ge0}^t$ with $\sum_ip_i=3$ and $\sum_ip_is_i=1$, and at most $14$ of the coefficients are nonintegral. Then $\OPT\le m+1$.
+\end{theorem}
+
+Every representation over $Z_I$ is one of this form, so the theorem applies whenever $\rho(I)\le14$. Hence $\Phi_{14}\le1$.
+
+\begin{proof}[Proof of \cref{thm:triples}]
+Call the vectors $p$ in the theorem \emph{full}. Among the representations of $n$ by full vectors, choose one with the fewest nonintegral coefficients, say $r\le14$. Use the integer parts as bins. What remains is an instance with demand vector $b=Ax$, where the $r$ columns of $A$ are full and $x\in(0,1)^r$. Its LP value is at most $h=\sum_jx_j$, and $h$ is an integer because $3h=\sum_ib_i$ is a multiple of $3$. If $r=0$ we are done. It suffices to pack the remainder into $h+1$ bins.
+
+The columns of $A$ are linearly independent. Otherwise some $v\ne0$ has $Av=0$. Every column has three items, so $\sum_jv_j=0$. Moving $x$ along $v$ until a coordinate reaches $0$ or $1$ gives a representation with fewer nonintegral coefficients.
+
+Let $t$ be the number of sizes that occur in $A$. The surplus $E=A(\one-x)=A\one-b$ is integral, and it is positive in each of these $t$ coordinates. So $t\le\sum_iE_i=3(r-h)$. Let $\beta_i=s_i-1/3$. Every full vector $p$ has $\sum_ip_i\beta_i=0$, so every column of $A$ is orthogonal to $\beta$. If $\beta=0$, all remaining sizes are $1/3$ and the remainder packs into $h$ bins. Otherwise $r\le t-1$. Hence
+\[
+r+1\le3(r-h),\qquad\text{that is,}\qquad h\le\Bigl\lfloor\frac{2r-1}{3}\Bigr\rfloor\le9 .
+\]
+
+If $h\le7$, \cref{thm:main} packs the remainder into $h+1$ bins. It applies because our LP allows a pattern to contain a size more often than the remainder does. If $h\ge8$, then $(r,h)$ is $(13,8)$, $(14,8)$ or $(14,9)$, so $q=r-h\in\{5,6\}$. The $r$ columns, each used once, cover the remainder. They have three slots and excess mass $\sum_j(1-x_j)=q$. The implications $\Pi(3,5)$ and $\Pi(3,6)$ hold by \cref{lem:triplecert}, so by \cref{lem:compress} some $q-1$ columns can be discarded. This leaves $r-q+1=h+1$ bins.
+\end{proof}
+
+\begin{lemma}\label{lem:triplecert}\tier{L+N}
+$\Pi(3,5)$ and $\Pi(3,6)$ hold.
+\end{lemma}
+\begin{proof}
+Let $L=3$ and $r\in\{5,6\}$, and let $\mathcal V$ be the set of nondecreasing vectors in $\{0,\dots,L\}^{(r-1)L-1}$. If $\Pi(L,r)$ fails, there is a \emph{bad list}: vectors $v_j\in\mathcal V$ and weights $y_j\in(0,1]$ with $\sum_jy_j\ge r$ and $\sum_jy_jv_j\le e$, such that no $r-1$ distinct members have sum at most $e$. As in \hyperref[app:pair]{Appendix~\ref*{app:pair}}, where $r=3$, a certificate is a binary tree that refutes every bad list. A node reserves $n$ distinct members $v_{j_1},\dots,v_{j_n}$. It carries sets $D_1,\dots,D_n\subseteq\mathcal V$ with $v_{j_i}\in D_i$, and a set $D_0$ that contains every other member, called \emph{free}. A split asks whether $v_{j_i}\le a$ for one reserved member, or whether some free member satisfies $v\le a$, which is then reserved. Two steps depend on $r$.
+
+\emph{Pruning.} Let $U_i$ be the coordinatewise maximum of $D_i$, and let $G$ be a set of $r-2$ reserved indices. No member $w$ other than the $v_{j_i}$ with $i\in G$ can satisfy
+\[
+w\le e-\sum_{i\in G}U_i .
+\]
+Otherwise $w+\sum_{i\in G}v_{j_i}\le e$, and these are $r-1$ distinct members. So all such vectors are removed from $D_0$ and from every $D_b$ with $b\notin G$. This is repeated for all groups $G$. For $r=3$ the groups are single indices and the rule is that of \hyperref[app:pair]{Appendix~\ref*{app:pair}}.
+
+\emph{Price leaves.} A leaf gives an integer $h>0$ and a nonnegative integer vector $p$ with $p\cdot v\ge h$ for all $v\in D_0$. Put $c_i=\min\{p\cdot v:v\in D_i\}$. The checker verifies
+\begin{equation}\label{eq:boxleaf}
+p\cdot e+\sum_{i=1}^n(h-c_i)_+<rh .
+\end{equation}
+This is impossible for a bad list. A free member has $y_jh\le y_j\,p\cdot v_j$. A reserved member has $y_{j_i}h\le y_{j_i}\,p\cdot v_{j_i}+(h-c_i)_+$, because $y_{j_i}\le1$. Summing over all members and using $\sum_jy_jv_j\le e$ gives $h\sum_jy_j\le p\cdot e+\sum_i(h-c_i)_+<rh$, which contradicts $\sum_jy_j\ge r$.
+
+Every bad list satisfies the assertion at the root, where $n=0$ and $D_0=\mathcal V$, and at every split it satisfies the assertion of one of the two children. So it would reach a leaf, and no bad list exists. The certificates for $\Pi(3,5)$ and $\Pi(3,6)$ have $704$ and $91{,}377$ price leaves. A checker written and proved sound in Lean accepts both. A Python program and a separate C++ program also check them in exact arithmetic (\texttt{experiments/profile-boxes}).
+\end{proof}
+
+\begin{corollary}\label{cor:dim}\tier{L+N}
+\[
+\Delta_d=1\quad(5\le d\le13),\qquad\Phi_s=1\quad(6\le s\le14).
+\]
+\end{corollary}
+\begin{proof}
+For the lower bounds it is enough, by monotonicity, that $\Delta_5\ge1$ and $\Phi_6\ge1$. The instance of~\cite[Prop.~8.1]{YTS26} shows both: it has eighteen items, $m=6$, dimension $5$, six nonintegral coefficients and $\OPT=7$. The upper bound $\Phi_{14}\le1$ was derived from \cref{thm:triples} above. If $d(I)\le d$, then $n/m\in P_I$ is a convex combination of at most $d+1$ points of $Z_I$, by Carath\'eodory's theorem, so $\rho(I)\le d+1$. So $\Delta_{13}\le\Phi_{14}\le1$.
+\end{proof}
+
+The Lean statement of \cref{cor:dim} uses the definitions of $Z_I$, $d(I)$ and $\rho(I)$ given here, with the LP over sets of items, and it verifies the eighteen-item instance directly.

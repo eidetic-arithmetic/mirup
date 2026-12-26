@@ -1,0 +1,37 @@
+\section{The first open case: twelve sizes}\label{sec:twelve}
+
+By \cref{cor:d12} the first open number of sizes is twelve. The thresholds of \cref{sec:rounding} and the item bound of \cref{sec:deficiency} now combine to narrow that case to a single LP ceiling, a support of exactly twelve patterns and at most $52$ items. One finite sufficient criterion then remains undecided.
+
+\begin{corollary}\label{cor:k8m12}\tier{L+N}
+If a counterexample with $12$ distinct sizes exists, one with the fewest items has $\lceil\LP\rceil=8$, $\OPT=10$, a basic optimal LP solution supported on exactly $12$ patterns with all coefficients in $(0,1)$, and at most $52$ items, all larger than $1/8$. Its compressed profiles violate $\Pi(7,4)$.
+\end{corollary}
+\begin{proof}
+We repeat the proof of \cref{cor:d12}, now with at most $12$ sizes. Minimality is taken among instances with at most $12$ sizes; deleting items may lower the number of sizes, but instances with at most $11$ sizes satisfy MIRUP by \cref{cor:d12}, so the minimal counterexample has exactly $12$. Then $m\le12$. The new pairs are $(8,12)$, $(9,12)$ and $(10,12)$. For $(10,12)$, $r=2$ and $L=9$, and \cref{thm:one} applies. For $(9,12)$, $r=3$ and $L=8$, and \cref{thm:two} applies. Only $(8,12)$ with $r=4$ and $L=7$ remains. The item bound is \cref{cor:52}. For the optimum, delete any item. The rest satisfies MIRUP by minimality and has LP ceiling at most $8$, so it packs into $9$ bins. Hence $\OPT\le10$, and $\OPT\ge10$ since we are at a counterexample.
+\end{proof}
+
+So the twelve patterns and the twelve demands form an invertible $12\times12$ system, and this system determines the coefficients.
+
+The argument uses $\Pi(7,4)$ only for exactly twelve profiles, since in the remaining case the support has exactly twelve columns. So if $\Pi(7,4)$ holds for every family of twelve profiles, every instance with at most twelve sizes satisfies MIRUP.
+
+The same argument gives a criterion for any number of sizes.
+
+\begin{proposition}\label{prop:criterion}\tier{L+N}
+Let $D\ge1$. Suppose $\Pi(k-1,m-k)$ holds for families of $m$ profiles whenever $k\ge8$ and $k+2\le m\le D$. Then every instance with at most $D$ distinct sizes satisfies MIRUP.
+\end{proposition}
+\begin{proof}
+Take a counterexample with at most $D$ sizes and the fewest items, and put $k=\lceil\LP\rceil$. As in the proof of \cref{cor:d12}, $k\ge8$, all sizes exceed $1/k$, and a basic optimal solution has $m$ columns with $k+2\le m\le D$ and all coefficients below $1$. Its $m$ profiles have height at most $k-1$ and excess mass at least $m-k$. By hypothesis and \cref{lem:compress}, $m-k-1$ columns can be discarded, which leaves $k+1$ bins.
+\end{proof}
+
+A search for a violation of $\Pi(7,4)$ as an abstract statement about profiles must range over all families of twelve profiles. A search for a MIRUP counterexample may restrict further, to profiles arising from instances with the properties of \cref{cor:k8m12}: at most $52$ items, all larger than $1/8$, and all twelve coefficients in $(0,1)$.
+
+\begin{remark}\label{rem:pifour}
+Assume $\Pi(L,3)$. In an instance of $\Pi(L,4)$, a vector $v$ with $4v\le e$ in every coordinate, or with weight $y_v=1$, can be discarded together with two others. Multiply the weights of the other vectors by $3/(4-y_v)\le1$. Their mass is still at least $3$, and since $(1-y_v)(e-4v)\ge0$ their weighted sum is at most $e-v$. Compressing to these budgets and applying $\Pi(L,3)$ gives two vectors that can be discarded together with $v$. So in a counterexample to $\Pi(L,4)$ every vector has weight below $1$ and exceeds $e/4$ in some coordinate. Lean: \lean{Mirup.Paper.three\_discards\_of\_light}.
+\end{remark}
+
+The thresholds of \cref{thm:one,thm:two} give the following \emph{first failure} picture for the rounding method itself. Restricted to $k\ge8$, the least $m$ at which some $\Pi(k-1,m-k)$ fails on $m$ columns is either $12$ or $13$, and the open problem below decides which: every pair with $m\le12$ other than $(8,12)$ holds, and the profiles of \cref{prop:barrier} violate $\Pi(9,3)$ on $13$ columns (Lean: \lean{Mirup.Paper.rounding\_first\_failure}).
+
+\begin{problem}\label{prob:74}
+Decide $\Pi(7,4)$ on twelve columns.
+\end{problem}
+
+If $\Pi(7,4)$ holds on twelve columns, then $d^*\ge13$. If it fails, the failure identifies an obstruction to the rounding method and a candidate support for a $12$-size counterexample, and the question becomes one of numerical realizability.

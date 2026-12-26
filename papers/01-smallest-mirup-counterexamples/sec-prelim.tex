@@ -1,0 +1,89 @@
+\section{Preliminaries and reductions}\label{sec:prelim}
+
+\subsection{Instances and the configuration LP}
+An \emph{instance} is a vector $s=(s_1,\dots,s_n)$ with $s_i\in(0,1]$. The indices are \emph{labels}, and different labels may carry equal sizes. A \emph{pattern} is a finite multiset $P$ of labels, with repetition allowed. Its \emph{load} is $s(P)=\sum_{i\in P}s_i$, counted with multiplicity, and $P$ \emph{fits} if $s(P)\le 1$. The \emph{(label) configuration LP} is
+\[
+\LP(s)=\min\Bigl\{\sum_P x_P:\ x\ge 0 \text{ finitely supported on fitting patterns},\ \sum_P x_P\,\mathrm{mult}_P(i)\ge 1\ \ \forall i\Bigr\}.
+\]
+We write $\LP(s)\le c$ when some feasible $x$ has $\sum_P x_P\le c$ (\lean{LPle s c}). Patterns may contain a label more than once. This is the unrestricted Gilmore--Gomory LP, the one in which MIRUP was conjectured and disproved. An instance \emph{packs into $m$ bins} if its labels can be partitioned into $m$ fitting sets (\lean{Packs s m}). Then $\OPT(s)$ is the least such~$m$.
+
+The usual formulation works on types: distinct sizes with demands, and patterns as multisets of types. It has the same value.
+
+\begin{lemma}[label and type LPs agree]\label{lem:typelp}\tier{L}
+Let the instance have distinct sizes $\sigma_1,\dots,\sigma_d$ with multiplicities $b_1,\dots,b_d$. The value of the type LP, $\min\{\one^\top x: Ax\ge b,\ x\ge 0\}$ over type patterns, equals $\LP(s)$.
+\end{lemma}
+\begin{proof}
+A label solution projects to a type solution by replacing each label with its type. Coverage of each label gives coverage $b_t$ of type~$t$. Conversely, take a type solution~$x$ and a type pattern~$Q$ in its support. Replace $Q$ by the random label pattern obtained by sending each occurrence of each type $t$ in $Q$, independently and uniformly, to one of the $b_t$ labels of type~$t$. Repetitions may occur, which the label LP allows, and the load is unchanged. Each label of type $t$ receives expected multiplicity $\mathrm{mult}_Q(t)/b_t$. Taking expectations and summing with weights $x_Q$ gives a label solution of the same cost covering each label of type $t$ to the extent $(Ax)_t/b_t\ge1$.
+\end{proof}
+
+The Lean development works with labels throughout, so its theorems are statements about $\LP(s)$ as defined above.
+
+\subsection{Weak duality, and a catalogue of prices}
+Almost every lower bound on $\LP$ in this paper is one inequality.
+
+\begin{lemma}[price bound]\label{lem:price}\tier{L}
+Let $p\in\R_{\ge0}^n$ satisfy $\sum_{i\in P}p_i\le 1$ for every fitting pattern~$P$. If $\LP(s)\le c$, then $\sum_i p_i\le c$.
+\end{lemma}
+\begin{proof}
+$\sum_i p_i\le\sum_i p_i\sum_P x_P\mathrm{mult}_P(i)=\sum_P x_P\,p(P)\le\sum_P x_P\le c$.
+\end{proof}
+
+We use the following prices.
+\begin{enumerate}[label=(P\arabic*),leftmargin=3em]
+\item\label{P:vol} \emph{Volume}, $p=s$: so $\sum_i s_i\le\LP$.
+\item\label{P:card} \emph{Cardinality}, $p_i=1/(k-1)$ on items with $s_i>1/k$: a fitting pattern holds at most $k-1$ of them, so their number is at most $(k-1)\LP$.
+\item\label{P:dff} \emph{Rounded staircase}, $p_i=f_M(s_i)=(\lceil Ms_i\rceil-1)/(M-1)$ for an integer $M\ge2$. On a fitting pattern the numerators are integers with $\lceil Ms_i\rceil-1<Ms_i$, so their sum is an integer strictly below $M\cdot s(P)\le M$, hence at most $M-1$. This is a weakened grid-point version of the Fekete--Schepers dual-feasible functions~\cite{FS01}; see~\cite{CAV10} for the family.
+\item\label{P:cert} \emph{Certificate prices}: integer vectors found by search and checked exactly (\cref{sec:trees}).
+\end{enumerate}
+
+\subsection{Reductions}
+Fix an integer $k\ge 2$ and suppose $\LP(s)\le k$. We want a packing into $k+1$ bins. Call an item \emph{small} if $s_i\le 1/k$ and \emph{large} otherwise.
+
+\begin{lemma}[monotonicity]\label{lem:mono}\tier{L}
+Deleting labels does not increase $\LP$. Shrinking sizes, keeping every fitting pattern fitting, does not increase $\LP$.
+\end{lemma}
+\begin{proof}
+Restrict the patterns of a feasible solution to the surviving labels; restriction preserves fitting. For shrinking, the same solution remains feasible.
+\end{proof}
+
+\begin{lemma}[reinsertion]\label{lem:reinsert}\tier{L}
+If the large items of $s$ pack into $k+1$ bins and $\sum_i s_i\le k$, then $s$ packs into $k+1$ bins.
+\end{lemma}
+\begin{proof}
+Insert the small items one at a time into any bin where they fit. Suppose an item of size $t\le 1/k$ fits nowhere. Then each of the $k+1$ bins has load above $1-t$, so the total size exceeds $(k+1)(1-t)+t=k+1-kt\ge k$, a contradiction.
+\end{proof}
+
+Thus it suffices to treat instances consisting of large items, with $\LP\le k$. By~\ref{P:card} there are at most $n\le k(k-1)$ of them. By~\ref{P:vol} their total size is at most~$k$. Relabel so that $s_0\ge s_1\ge\dots\ge s_{n-1}>1/k$.
+
+\begin{lemma}[sorting]\label{lem:sort}\tier{L}
+Suppose every sorted instance of $N\le k(k-1)$ large items with $\LP\le k$ packs into $k+1$ bins. Then every instance with $\LP\le k$ packs into $k+1$ bins.
+\end{lemma}
+\begin{proof}
+Combine \cref{lem:mono,lem:reinsert} with the bound~\ref{P:card}. A permutation transports fitting patterns, LP solutions and packings.
+\end{proof}
+
+By~\ref{P:vol} the volume inequality $\sum_is_i\le k$ is available at every ceiling. The last reduction makes it strict. Only the certificates at ceiling seven use the strict form (\cref{ss:leaves}).
+
+\begin{lemma}[rescaling]\label{lem:scale}\tier{L}
+Let $s$ consist of $N$ large items with $\LP(s)\le k$. There is $c\in(0,1)$ such that $cs$ has exactly the same fitting multisets of size at most $k-1$, still consists of large items, satisfies $\LP(cs)\le k$, and has $\sum_i cs_i<k$. A packing of $cs$ into $k+1$ bins is a packing of $s$.
+\end{lemma}
+\begin{proof}
+There are finitely many multisets of at most $k-1$ labels, and the non-fitting ones have load strictly above~$1$. Choose $c<1$ so close to $1$ that all of them still have load above $1$ and $c\,s_{\min}>1/k$. Multisets of $k$ or more large labels never fit. Hence the fitting families of $s$ and $cs$ coincide, which gives the LP bound and the transfer of packings. Finally $\sum cs_i=c\sum s_i\le ck<k$.
+\end{proof}
+
+\begin{remark}
+\Cref{lem:scale} is used only at ceiling seven, where $72$ of the $3{,}986{,}964$ linear leaves need the strict volume inequality. It is the only place where we use that \emph{not} fitting is an open condition in the sizes; fitting itself is closed.
+\end{remark}
+
+\subsection{Order types}
+After these reductions an instance is a point of the polytope-like region
+\[
+\Omega_{k,N}=\Bigl\{s\in\R^N:\ s_0\ge\dots\ge s_{N-1}>\tfrac1k,\ \ \textstyle\sum_i s_i\le k\Bigr\}
+\]
+together with the constraint $\LP(s)\le k$. Whether $s$ packs into $k+1$ bins depends only on the \emph{order type} of~$s$: the set of multisets of labels that fit. The same is true of $\LP(s)$. There are finitely many order types. Kartak, Ripatti, Scheithauer and Kurz~\cite{KRSK15} enumerate such classes, defined by the set of feasible patterns, to find the smallest instances that violate the proper form of IRUP. Hence for each fixed $k$ the statement ``$\LP\le k\Rightarrow\OPT\le k+1$'' is a finite statement, though an enormous one. The point of \cref{sec:trees} is to settle it without enumerating order types.
+
+In computations we use the scaled \emph{weights} $w_i=ks_i-1\in(0,k-1]$ (the same quantity is used in \cref{sec:deficiency}). A multiset $P$ fits if and only if
+\begin{equation}\label{eq:fit}
+\sum_{i\in P}w_i\ \le\ k-|P| ,
+\end{equation}
+and the volume bound becomes $\sum_i w_i\le k^2-N$.
