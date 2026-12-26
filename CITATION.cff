@@ -9,9 +9,15 @@ version: "1.0"
 repository-code: "https://github.com/eidetic-arithmetic/mirup"
 license: MIT
 preferred-citation:
-  type: manuscript
+  type: article
   title: "How small can a counterexample to the modified integer round-up property be?"
   authors:
     - family-names: Etz
       given-names: Nick
   year: 2026
+  journal: "Hexagon"
+  url: "https://hexagonmath.org/2612.08641v1"
+  identifiers:
+    - type: other
+      value: "hexagon:2612.08641"
+      description: "Hexagon identifier"

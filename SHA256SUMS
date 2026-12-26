@@ -1,8 +1,8 @@
 3f44bc6d0b054096ff21c15e8e6f97cf94e92c635f2a43d64fd9e23dd2ec3d01  ./.github/workflows/verify.yml
 4aa435a848383961886919b32235e190a79b8042ad215fa01da57894fad505c0  ./.gitignore
-b5fe2d3a5f816d09f482bb9a2644f5d751f7d3cac33db0a79036f49a30569619  ./CITATION.cff
+737e8117ad68212728fb4d12f5f43e5baa96b56af8dae808a13f2abc4eff35d5  ./CITATION.cff
 6692ecccd272a74d4fa08d93d908074d189254658a62a7107248962fcfb1eaf2  ./LICENSE
-f5bdcb0958995c4ceaf20f7ff4af1b1732ce8e656d4622d1906a7c09b964bdb9  ./README.md
+cd56b57fb79c12bac8758db7d270e22f0f3878c65e5db3fea3b0810069bbc2ed  ./README.md
 fde850d24186b6e99c8c0debd641fb3ab85198b109eb66f71a1fea02bd6ea1b3  ./formal/.gitignore
 269baf9a08d295b3055c21c7ac8bdfa0c3d37d61c36d55949ed2a2efcaac59f4  ./formal/AXIOM-AUDIT.txt
 bf764b380af65da0fc2112877f9894d1568804a2d4fea207496450055d7f162b  ./formal/Audit.lean
@@ -112,7 +112,7 @@ c3e964cb19c4bfd2f3d398785261e43e661d3f93e864ce52ce7fe4221dda1e3d  ./papers/01-sm
 4d72881c9b0fc155aee57c47a457ea389bcf411a31553a0b624cb21aff408c13  ./papers/01-smallest-mirup-counterexamples/experiments/comparison-trees/fast.cpp
 b54891d3c896e4336d31973c942c6a10b149154c5bb45037aba245fd929e5b48  ./papers/01-smallest-mirup-counterexamples/experiments/comparison-trees/generate.py
 a82f80d6143e4e5547e6d6d8b05420a6beed11849482994c54883bf6515da073  ./papers/01-smallest-mirup-counterexamples/experiments/comparison-trees/verify.py
-4e06e9c705bbc2becd8e44a97a24ebf67711e279d1bc71468f37b56df72a58ea  ./papers/01-smallest-mirup-counterexamples/experiments/explicit-counterexample/verify_gap.py
+c0e5ce9029842d40d8301a036f9db021ca4b817c1abbd80d8d74c8a2dd4e14c1  ./papers/01-smallest-mirup-counterexamples/experiments/explicit-counterexample/verify_gap.py
 c1c07d42a34c375aca21d7377c6541b479d3d5017d95a1864b85dc960bd13389  ./papers/01-smallest-mirup-counterexamples/experiments/greedy-search/samples10
 3614f4c0a8f8c0c2493d2afd0bd6debfa7d3a45e60e12cbfa67257b69df322a3  ./papers/01-smallest-mirup-counterexamples/experiments/greedy-search/samples9
 be5760c27b7a28213a8656f5458701ed0ba10a2b89c296bbe9cb54166ac65f0a  ./papers/01-smallest-mirup-counterexamples/experiments/greedy-search/search.cpp

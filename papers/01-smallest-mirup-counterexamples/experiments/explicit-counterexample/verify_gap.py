@@ -1,4 +1,4 @@
-"""Arithmetic checks for gap_two.md. Run with Python 3.8+ without -O."""
+"""Arithmetic checks for Appendix B. Run with Python 3.8+ without -O."""
 from math import comb
 from collections import Counter
 
